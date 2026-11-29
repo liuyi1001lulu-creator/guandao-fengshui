@@ -197,38 +197,159 @@ h1{font:800 52px/1.15 var(--serif);letter-spacing:9px;margin:19px 0 7px}.hero h1
 .lesson03-table td:first-child{font-weight:600;color:#385546;white-space:nowrap}
 @media(max-width:640px){.lesson03-table{font-size:12px}.lesson03-table th,.lesson03-table td{padding:8px}}
 .lesson10-figure{margin:18px auto 24px;padding:10px;background:#fffdf7;border:1px solid #e4dac6;border-radius:9px;max-width:740px;text-align:center}.lesson10-figure a{display:block}.lesson10-figure img{display:block;width:100%;height:auto;margin:auto;object-fit:contain;max-height:none}.lesson10-figure figcaption{font:12px/1.7 var(--sans);color:#817863;margin-top:9px}.lesson10-figure a:hover{opacity:.9}@media(max-width:640px){.lesson10-figure{padding:4px;margin:12px 0 18px}.lesson10-figure figcaption{font-size:11px}}
+/* Navigation and homepage */
+body { background: #f7f4ec; }
+header { background: #fbf9f3f2; border-bottom-color: var(--line); }
+.brand small { color: #706b5e; font-size: 12px; letter-spacing: .08em; }
+.topnote, .side-note, .view > .section-head .kicker { display: none; }
+.sidehead { color: #706b5e; letter-spacing: .08em; margin-bottom: 10px; }
+.nav button { font-size: 14px; min-height: 44px; }
+.nav button[data-view="courses"] { margin-top: 10px; }
+.nav small { color: #726850; }
+.nav button.active small { color: #e4d4ae; }
+.nav button:focus-visible, .hero button:focus-visible, .home-topic:focus-visible,
+.searchbar:focus-within, .menu-mobile:focus-visible {
+ outline: 2px solid #a47c35;
+ outline-offset: 3px;
+}
+
+#view-home .hero {
+ min-height: auto;
+ padding: clamp(24px, 4vw, 48px);
+ border-radius: 14px;
+ background: linear-gradient(115deg, #173e37, #244f43);
+ box-shadow: none;
+ isolation: isolate;
+}
+#view-home .hero::before, #view-home .hero::after {
+ z-index: -1;
+ pointer-events: none;
+ width: 350px;
+ height: 350px;
+ right: -80px;
+ top: -165px;
+}
+#view-home .hero::after { width: 270px; height: 270px; right: -40px; top: -125px; }
+#view-home .hero h1 { font-size: clamp(36px, 5vw, 54px); margin: 0 0 8px; }
+#view-home .hero .sub { font-size: 16px; letter-spacing: .12em; }
+#view-home .hero .desc { font-size: 13px; max-width: 48ch; margin-top: 12px; }
+.home-search {
+ display: flex;
+ gap: 8px;
+ width: min(100%, 510px);
+ margin-top: 20px;
+}
+.home-search .searchbar {
+ flex: 1;
+ min-width: 0;
+ width: auto;
+ height: auto;
+ min-height: 44px;
+ margin: 0;
+ background: #fffdf7;
+}
+.home-search input { font-size: 14px; }
+.home-search input::placeholder { color: #716d61; }
+#view-home .hero .actions { flex-wrap: wrap; margin-top: 12px; }
+#view-home .hero button { font-size: 13px; min-height: 44px; }
+#view-home .stats {
+ display: flex;
+ flex-wrap: wrap;
+ gap: 9px 22px;
+ padding: 12px 0;
+ margin: 0;
+ border-bottom: 1px solid var(--line);
+}
+#view-home .stat {
+ display: flex;
+ align-items: baseline;
+ gap: 7px;
+ min-height: 0;
+ padding: 0;
+ border: 0;
+ background: transparent;
+}
+#view-home .stat small { font-size: 12px; color: #655f51; }
+#view-home .stat strong {
+ order: -1;
+ margin: 0;
+ font: 600 15px/1.5 var(--sans);
+ font-variant-numeric: tabular-nums;
+}
+.view > .section-head h2 { font-size: 24px; letter-spacing: .04em; }
+.view > .section-head p { font-size: 13px; line-height: 1.65; color: #655f51; }
+#homeCards {
+ border: 1px solid var(--line);
+ border-radius: 12px;
+ background: var(--white);
+ padding: 0 16px;
+}
+.home-topic {
+ width: 100%;
+ display: grid;
+ grid-template-columns: minmax(112px, 1fr) minmax(0, 3fr) auto;
+ align-items: center;
+ gap: 12px;
+ min-height: 58px;
+ padding: 10px 8px;
+ border: 0;
+ border-bottom: 1px solid var(--line);
+ background: transparent;
+ color: var(--jade);
+ text-align: left;
+ cursor: pointer;
+}
+.home-topic:last-child { border-bottom: 0; }
+.home-topic:hover { background: #f0f2e9; }
+.home-topic strong { font: 600 17px var(--serif); }
+.home-topic span { font: 13px/1.65 var(--sans); color: #655f51; }
+.home-topic .topic-arrow { font-size: 17px; color: var(--jade2); }
+#recentCards .card { min-height: 0; }
+#recentCards .card p { font-size: 13px; color: #655f51; }
+#view-home .callout { margin-top: 20px; }
+
+@media (max-width: 700px) {
+ #view-home .hero .desc { max-width: none; }
+ #view-home .stats { gap: 8px 14px; }
+ #homeCards { padding: 0 10px; }
+ .home-topic { grid-template-columns: minmax(0, 1fr) auto; gap: 3px 8px; padding: 10px 6px; }
+ .home-topic .topic-summary { grid-row: 2; }
+ .home-topic .topic-arrow { grid-area: 1 / 2 / 3; }
+}
 </style>
 </head>
 <body>
 <header>
- <div class="brand"><div class="mark">觀</div><div><strong>观道</strong><small>风水知识库 · PERSONAL ARCHIVE</small></div></div>
- <div class="topnote">● 个人学习档案</div><button class="menu-mobile" id="menuBtn" type="button" aria-label="打开知识目录" aria-expanded="false">知识目录</button>
+ <div class="brand"><div class="mark" aria-hidden="true">觀</div><div><strong>观道</strong><small>风水知识库</small></div></div>
+ <button class="menu-mobile" id="menuBtn" type="button" aria-controls="siteDirectory" aria-expanded="false">知识目录</button>
 </header>
 <div class="layout" id="layout">
-<aside>
- <div class="sidehead">知识目录 · INDEX</div>
- <nav class="nav" id="nav"></nav>
+<aside id="siteDirectory">
+ <div class="sidehead">知识目录</div>
+ <nav class="nav" id="nav" aria-label="知识目录"></nav>
  <div class="side-note">以课程为线索，<br>以知识体系为纲。<br><br>先记录，再理解；<br>逐步建立自己的知识脉络。</div>
 </aside>
 <main>
 <section class="view active" id="view-home">
  <div class="hero">
-  <div class="eyebrow">TRADITIONAL KNOWLEDGE · FENG SHUI</div>
   <h1>观道<i>。</i></h1><div class="sub">以空间为卷，以理路为纲。</div>
   <div class="desc">个人风水学习档案。课程有出处，知识有归属，方法可检索，让零散的课堂内容逐渐形成自己的理解体系。</div>
+  <form class="home-search" id="homeSearch" role="search" aria-label="搜索知识条目">
+   <label class="searchbar"><span aria-hidden="true">⌕</span><input id="homeSearchInput" type="search" aria-label="搜索知识条目" placeholder="搜索太极、河图、地支藏干……" required></label>
+   <button type="submit">搜索</button>
+  </form>
   <div class="actions"><button data-go="foundation">开始学习　→</button><button class="secondary" data-go="courses">查看课程档案</button></div>
-  <div class="hero-art"><b>道</b></div>
  </div>
  <div class="stats">
-  <div class="stat"><small>课程档案 COURSES</small><strong id="courseCount">10</strong></div>
-  <div class="stat"><small>知识条目 NOTES</small><strong id="noteCount">00</strong></div>
-  <div class="stat"><small>知识模块 MODULES</small><strong>05</strong></div>
+  <div class="stat"><small>课程档案</small><strong id="courseCount">10</strong></div>
+  <div class="stat"><small>知识条目</small><strong id="noteCount">00</strong></div>
+  <div class="stat"><small>知识模块</small><strong>05</strong></div>
  </div>
- <div class="section-head"><div><div class="kicker">KNOWLEDGE MAP</div><h2>从基础到应用</h2><p>从易理根基、干支与历法，到卦象方位、风水门派与阳宅实操，形成清晰的学习路径。</p></div></div>
- <div class="grid3" id="homeCards"></div>
- <div class="section-head"><div><div class="kicker">RECENTLY ADDED</div><h2>本次新增资料</h2><p>易理基础知识卡、十二地支图解、地支关系图解与阳宅实操专题。</p></div></div>
+ <div class="section-head"><div><h2>从基础到应用</h2><p>从易理根基、干支与历法，到卦象方位、风水门派与阳宅实操，形成清晰的学习路径。</p></div></div>
+ <div id="homeCards"></div>
+ <div class="section-head"><div><h2>本次新增资料</h2><p>易理基础知识卡、十二地支图解、地支关系图解与阳宅实操专题。</p></div></div>
  <div class="grid2" id="recentCards"></div>
- <div class="callout" style="margin-top:18px">整理原则：课程原始记录、知识体系索引、操作方法分开管理；课堂观点与后续辨析分开标注。资料不完整时明确标记，不用推测内容填空。</div>
+ <div class="callout">整理原则：课程原始记录、知识体系索引、操作方法分开管理；课堂观点与后续辨析分开标注。资料不完整时明确标记，不用推测内容填空。</div>
 </section>
 
 
@@ -567,11 +688,40 @@ const course2NoteIds=new Set(["f1","f3","f6","f7","f8","f9","f10","f11","f12"]);
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let activeView="home",filters={foundation:"全部",branches:"全部",bagua:"全部",schools:"全部",yangzhai:"全部"},queries={foundation:"",branches:"",bagua:"",schools:"",yangzhai:"",glossary:""};
-function setView(id){activeView=id;document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));$("#view-"+id).classList.add("active");document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===id));$("#layout").classList.remove("menu-open");$("#menuBtn").setAttribute("aria-expanded","false");window.scrollTo({top:0,behavior:"smooth"});}
+function setView(id){
+ activeView=id;
+ document.querySelectorAll(".view").forEach(view=>view.classList.toggle("active",view.id==="view-"+id));
+ document.querySelectorAll("#nav [data-view]").forEach(button=>{
+  const current=button.dataset.view===id;
+  button.classList.toggle("active",current);
+  if(current) button.setAttribute("aria-current","page");
+  else button.removeAttribute("aria-current");
+ });
+ $("#layout").classList.remove("menu-open");
+ $("#menuBtn").setAttribute("aria-expanded","false");
+ window.scrollTo({top:0,behavior:"instant"});
+}
 function cardHtml(n){return '<article class="card" data-note="'+n.id+'" tabindex="0" role="button" aria-label="阅读知识：'+esc(n.title)+'"><div class="cardtop"><span>'+esc(n.group)+'</span><b>'+esc(n.source.split("；")[0].split("。")[0].slice(0,25))+'</b></div><h3>'+esc(n.title)+'</h3><p>'+esc(n.summary)+'</p><div class="tags">'+n.tags.slice(0,4).map(t=>'<span class="tag">'+esc(t)+'</span>').join("")+'</div></article>';}
 function bindNoteCards(){document.querySelectorAll("[data-note]").forEach(el=>{el.onclick=()=>openNote(el.dataset.note);el.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openNote(el.dataset.note);}};});}
 function renderNav(){let counts={foundation:1+notes.filter(n=>n.view==="foundation"&&!course2NoteIds.has(n.id)).length,branches:notes.filter(n=>n.view==="branches").length,bagua:notes.filter(n=>n.view==="bagua").length,schools:notes.filter(n=>n.view==="schools").length,yangzhai:notes.filter(n=>n.view==="yangzhai").length};$("#nav").innerHTML=navItems.map(n=>'<button data-view="'+n.id+'" class="'+(activeView===n.id?"active":"")+'"><span class="navicon">'+n.icon+'</span>'+n.name+(counts[n.id]!==undefined?'<small>'+String(counts[n.id]).padStart(2,"0")+'</small>':'')+'</button>').join("");document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>setView(b.dataset.view));}
-function renderHome(){let groups=[["foundation","易理根基","阴阳、太极、三才、四象与五行，先建立易理底层框架。"],["branches","干支与历法","十天干、十二地支、藏干、长生十二态及干支关系。"],["bagua","卦象与方位","河图洛书、先后天八卦、九宫、八卦象意与二十四山。"],["schools","风水门派","七星蕴含、八宅、金锁玉关、玄空、形家与奇门等。"],["yangzhai","阳宅实操","立极、天心位、缺角、测方位、定磁场与门主灶。"]];$("#homeCards").innerHTML=groups.map(g=>'<article class="card" data-home="'+g[0]+'"><div class="cardtop"><span>KNOWLEDGE SYSTEM</span><b>→</b></div><h3>'+g[1]+'</h3><p>'+g[2]+'</p></article>').join("");document.querySelectorAll("[data-home]").forEach(el=>el.onclick=()=>setView(el.dataset.home));let recent=["b1","b2","g1","e1","y4"].map(id=>notes.find(n=>n.id===id)).filter(Boolean);$("#recentCards").innerHTML=recent.map(cardHtml).join("");bindNoteCards();$("#noteCount").textContent=String(notes.length).padStart(2,"0");}
+function renderHome(){
+ const groups=[
+  ["foundation","易理根基","阴阳、太极、三才、四象与五行，先建立易理底层框架。"],
+  ["branches","干支与历法","十天干、十二地支、藏干、长生十二态及干支关系。"],
+  ["bagua","卦象与方位","河图洛书、先后天八卦、九宫、八卦象意与二十四山。"],
+  ["schools","风水门派","七星蕴含、八宅、金锁玉关、玄空、形家与奇门等。"],
+  ["yangzhai","阳宅实操","立极、天心位、缺角、测方位、定磁场与门主灶。"]
+ ];
+ $("#homeCards").innerHTML=groups.map(([id,title,summary])=>
+  '<button type="button" class="home-topic" data-home="'+id+'"><strong>'+esc(title)+'</strong>'+
+  '<span class="topic-summary">'+esc(summary)+'</span><span class="topic-arrow" aria-hidden="true">→</span></button>'
+ ).join("");
+ document.querySelectorAll("[data-home]").forEach(button=>button.onclick=()=>setView(button.dataset.home));
+ const recent=["b1","b2","g1","e1","y4"].map(id=>notes.find(n=>n.id===id)).filter(Boolean);
+ $("#recentCards").innerHTML=recent.map(cardHtml).join("");
+ bindNoteCards();
+ $("#noteCount").textContent=String(notes.length).padStart(2,"0");
+}
 function renderCategory(view){
  let arr=notes.filter(n=>n.view===view);
  let q=queries[view].toLowerCase().trim();
@@ -777,6 +927,16 @@ function openCourse(num){
 function closeNote(){$("#overlay").hidden=true;document.body.style.overflow="";}
 function setupSearch(view,input){$(input).addEventListener("input",e=>{queries[view]=e.target.value;renderCategory(view);});}
 document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>setView(b.dataset.go));
+$("#homeSearch").addEventListener("submit",event=>{
+ event.preventDefault();
+ const query=$("#homeSearchInput").value.trim();
+ if(!query)return;
+ queries.glossary=query;
+ $("#searchGlossary").value=query;
+ renderGlossary();
+ setView("glossary");
+ $("#searchGlossary").focus({preventScroll:true});
+});
 $("#menuBtn").onclick=()=>{const opened=$("#layout").classList.toggle("menu-open");$("#menuBtn").setAttribute("aria-expanded",opened?"true":"false");};
 document.addEventListener("click",event=>{
  const button=event.target.closest("[data-open-course]");

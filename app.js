@@ -535,17 +535,17 @@ const lessons = [
   { n: "02", title: "第二课｜阴阳之本", status: "ready", summary: "阴阳、太极三特性、三才、四象、五行象意与相生五种感觉。", notes: ["f6", "f7", "f8", "f9", "f10", "f11", "f12"] },
   { n: "03", title: "第三课｜天干地支与五行运行规律", status: "ready", summary: "十天干、十二地支、藏干、五合、三会三合六合及冲刑害破。", notes: ["b1", "b3", "b4", "b5", "b6", "b10", "b11"], mdFile: "./courses/lesson03-notes.md?v=20261124-course-visuals" },
   { n: "04", title: "第四课｜待补录", status: "pending", summary: "当前资料库尚未录入可核实的第四课课堂笔记。", notes: [] },
-  { n: "05", title: "第五课｜天干地支相位与理法", status: "partial", summary: "已整理作业涉及的天干四冲、五合、子位、地支关系与二十四山；不代表完整课堂内容。", notes: ["b2", "b3", "b4", "b9", "b10", "f5"] },
-  { n: "06", title: "第六课｜藏风得气、七星与八宅磁场", status: "partial", summary: "依据基础PPT与旧网站条目整理七星、八宫磁场和大游年；尚缺完整原始课堂记录。", notes: ["e1", "e2", "e3", "e4"] },
-  { n: "07", title: "第七课｜七星蕴含、八宅明镜与阳宅三要", status: "partial", summary: "根据旧网站笔记整理门起伏位、门主灶与天心位等，具体课堂原件仍待核对。", notes: ["y1", "y2", "y3", "y5", "y6"] },
-  { n: "08", title: "第八课｜三边论、立主与空间磁场", status: "partial", summary: "根据旧网站笔记整理立主、拱合论、测方位与定门；完整原始专题文件待补。", notes: ["y4", "y7", "y8", "y9"] },
+  { n: "05", title: "第五课｜天干地支相位与理法", status: "partial", summary: "天干五合与四冲、地支相位与理法、子位与虚日鼠，以及后天八卦和二十四山；依据作业稿与课件整理。", notes: ["b2", "b3", "b4", "b9", "b10", "f5"], mdFile: "./courses/lesson05-notes.md?v=20261129-course-v1" },
+  { n: "06", title: "第六课｜藏风得气、七星与八宅磁场", status: "partial", summary: "《葬经》与藏风得气、北斗七星与八宫磁场、大游年歌、乾卦爻变、数字磁场及风水学习路线。", notes: ["e1", "e2", "e3", "e4"], mdFile: "./courses/lesson06-notes.md?v=20261129-course-v1" },
+  { n: "07", title: "第七课｜七星蕴含、八宅明镜与阳宅三要", status: "partial", summary: "七星蕴含与八宅明镜、门主灶、藏风聚气、天心位，以及房屋缺角、缺宫和多退少补。", notes: ["y1", "y2", "y3", "y5", "y6"], mdFile: "./courses/lesson07-notes.md?v=20261129-course-v1" },
+  { n: "08", title: "第八课｜三边论、立主与空间磁场", status: "partial", summary: "立主与几何中心、三次方位校准、校正大四方、划分九宫、定磁场定门，以及拱合论。", notes: ["y4", "y7", "y8", "y9"], mdFile: "./courses/lesson08-notes.md?v=20261129-course-v1" },
   { n: "09", title: "第九课｜易经：先后天八卦、梅花易数与四吉磁场", status: "ready", summary: "易学传承、先后天八卦、河图洛书、梅花易数起卦，以及四吉磁场的数字规律与化解关系。", notes: [], mdFile: "./courses/lesson09-notes.md?v=20261124-course-visuals" },
-  { n: "10", title: "第十课｜天地人、八宅磁场与三元命的应用", status: "ready", summary: "齐物论与般若、天地人认知框架、延年生气天医绝命、三元命计算及人与地、人与天、人与人的三大应用。", notes: [], mdFile: "./courses/lesson10-notes.md?v=20261129-v2" },
+  { n: "10", title: "第十课｜天地人、八宅磁场与三元命的应用", status: "ready", summary: "天地人认知、四种磁场的天/地/人取象、三元命、本命卦与流年天运，以及人与地、人与天、人与人的应用。", notes: [], mdFile: "./courses/lesson10-notes.md?v=20261129-v2" },
   { n: "11", title: "第十一课｜五鬼、祸害、六煞磁场与应期调和", status: "ready", summary: "五鬼、祸害、六煞的天地人取象，相位与理法应期，磁场主动运用及大场、小场、人场的处理。", notes: [], mdFile: "./courses/lesson11-notes.md?v=20261129-reflection-v2" },
   { n: "12", title: "第十二课｜七星化解、三场论与天地人同频共振", status: "ready", summary: "五行通关、七星化解、三场论及本气活气余气、天地人同频共振、巧与力、高重热、二八定律。完整课堂笔记与原创图解。", notes: [], mdFile: "./courses/lesson12-notes.md?v=20261128-v1" }
 ];
 
-const glossary=["天干","地支","天干地支","无极","太极","两仪","阴阳","阴阳对应","此消彼长","阴阳互根","三才","天时","地利","人和","四象","少阳","太阳","少阴","太阴","春夏秋冬","八卦","河图","洛书","先天八卦","后天八卦","五行","木曰曲直","火曰炎上","土爰稼穑","金曰从革","水曰润下","水生木","木生火","火生土","土生金","金生水","十二地支","十二生肖","时辰","地支三合","地支三会","地支六合","六冲","六害","相刑","相破","地支藏干","长生十二态","天干五合","天干四冲","相位","理法","子位","虚宿","虚日鼠","五运经天图","二十四山","贪狼","巨门","禄存","文曲","廉贞","武曲","破军","辅弼","八宫磁场","大游年歌","数字磁场","三元命","七星蕴含","八宅明镜","阳宅三要","门主灶","立主","几何中心","CAD面积形心","天心位","缺角","缺宫","多退少补","大四方","四正位","四隅位","定磁场","定门","拱合论","大紫薇令"];
+const glossary=["天干","地支","天干地支","《葬经》","藏风得气","七星环抱","青龙","白虎","朱雀","玄武","大太极","中太极","小太极","地气逆时针","无极","太极","两仪","阴阳","阴阳对应","此消彼长","阴阳互根","三才","天时","地利","人和","四象","少阳","太阳","少阴","太阴","春夏秋冬","八卦","河图","洛书","先天八卦","后天八卦","五行","木曰曲直","火曰炎上","土爰稼穑","金曰从革","水曰润下","水生木","木生火","火生土","土生金","金生水","十二地支","十二生肖","时辰","地支三合","地支三会","地支六合","六冲","六害","相刑","相破","地支藏干","长生十二态","天干五合","天干四冲","相位","理法","子位","虚宿","虚日鼠","五运经天图","二十四山","贪狼","巨门","禄存","文曲","廉贞","武曲","破军","辅弼","八宫磁场","大游年歌","数字磁场","三元命","七星蕴含","八宅明镜","阳宅三要","门主灶","立主","几何中心","CAD面积形心","天心位","缺角","缺宫","多退少补","大四方","四正位","四隅位","定磁场","定门","拱合论","大紫薇令"];
 
 const course2NoteIds = new Set(["f1", "f3", "f6", "f7", "f8", "f9", "f10", "f11", "f12"]);
 const $ = (s) => document.querySelector(s);
@@ -1154,6 +1154,18 @@ function openCourse(num) {
     showDetail();
     if (typeof renderLesson03 === "function") Promise.resolve(renderLesson03()).then(() => requestAnimationFrame(updateReadingProgress));
     else $("#detailBody").innerHTML = "<h1>第三课｜天干地支与五行运行规律</h1><p>第三课页面脚本尚未加载，请刷新页面。</p>";
+    return;
+  }
+  if (["05", "06", "07", "08"].includes(num)) {
+    const title = matchedLesson?.title || "课程资料";
+    $("#detailType").textContent = "COURSE ARCHIVE · LESSON " + num;
+    $("#detailBody").innerHTML = '<div class="detailcat">课程档案 · 第' + Number(num) + '课</div><h1>' + esc(title) + '</h1><div class="lesson03-loading">正在载入课程资料……</div>';
+    showDetail();
+    if (typeof renderLesson0508 === "function") {
+      Promise.resolve(renderLesson0508(num)).then(() => requestAnimationFrame(updateReadingProgress));
+    } else {
+      $("#detailBody").innerHTML = '<h1>' + esc(title) + '</h1><p>课程页面脚本尚未加载，请刷新页面。</p>';
+    }
     return;
   }
   if (num === "09") {

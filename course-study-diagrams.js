@@ -5,7 +5,7 @@ const GUANDAO_LESSON02_OVERVIEW="lesson02-overview";
 const GUANDAO_PARTIAL_COURSES={"05":{"map":{"b2":["lesson05-five-combinations","lesson05-stem-clashes","lesson05-four-clashes"],"b3":["lesson05-combinations"],"b4":["lesson05-clash-types"],"b9":["lesson05-zi-position"],"b10":["lesson05-two-levels"],"f5":["lesson05-mountains"]},"overview":"lesson05-overview"},"06":{"map":{"e1":["lesson06-stars"],"e2":["lesson06-changing-lines"],"e3":["lesson06-digital-fields"],"e4":["lesson06-schools"]},"overview":"lesson06-overview"},"07":{"map":{"y1":["lesson07-two-systems"],"y2":["lesson07-three-elements"],"y3":["lesson07-ventilation"],"y5":["lesson07-center"],"y6":["lesson07-missing-palace"]},"overview":"lesson07-overview"},"08":{"map":{"y4":["lesson08-three-steps","lesson08-l-center"],"y7":["lesson08-directions","lesson08-calibration"],"y8":["lesson08-ratios","lesson08-sequence"],"y9":["lesson08-arch","lesson08-functional-zone"]},"overview":"lesson08-overview"}};
 function guandaoCourseFigure(name){
  const caption=GUANDAO_COURSE_FIGURES[name];if(!caption)return "";
- const src="images/"+name+".svg?v=20261124-course-visuals";
+ const src="images/"+name+".svg?v=20261129-course-v1";
  return '<figure class="lesson10-figure course-study-figure"><a href="'+src+'" target="_blank" rel="noopener"><img src="'+src+'" alt="'+esc(caption)+'" loading="lazy" decoding="async"></a><figcaption>'+esc(caption)+' · 学习图解 · 点击放大</figcaption></figure>';
 }
 function guandaoCourseFigures(names){return (names||[]).map(guandaoCourseFigure).join("");}

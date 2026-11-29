@@ -540,7 +540,7 @@ const lessons = [
   { n: "07", title: "第七课｜七星蕴含、八宅明镜与阳宅三要", status: "partial", summary: "根据旧网站笔记整理门起伏位、门主灶与天心位等，具体课堂原件仍待核对。", notes: ["y1", "y2", "y3", "y5", "y6"] },
   { n: "08", title: "第八课｜三边论、立主与空间磁场", status: "partial", summary: "根据旧网站笔记整理立主、拱合论、测方位与定门；完整原始专题文件待补。", notes: ["y4", "y7", "y8", "y9"] },
   { n: "09", title: "第九课｜易经：先后天八卦、梅花易数与四吉磁场", status: "ready", summary: "易学传承、先后天八卦、河图洛书、梅花易数起卦，以及四吉磁场的数字规律与化解关系。", notes: [], mdFile: "./courses/lesson09-notes.md?v=20261124-course-visuals" },
-  { n: "10", title: "第十课｜天地人、八宅磁场与三元命的应用", status: "ready", summary: "齐物论与般若、天地人认知框架、延年生气天医绝命、三元命计算及人与地、人与天、人与人的三大应用。", notes: [], mdFile: "./courses/lesson10-notes.md?v=20261124-visuals" },
+  { n: "10", title: "第十课｜天地人、八宅磁场与三元命的应用", status: "ready", summary: "齐物论与般若、天地人认知框架、延年生气天医绝命、三元命计算及人与地、人与天、人与人的三大应用。", notes: [], mdFile: "./courses/lesson10-notes.md?v=20261129-v2" },
   { n: "11", title: "第十一课｜五鬼、祸害、六煞磁场与应期调和", status: "ready", summary: "五鬼、祸害、六煞的天地人取象，相位与理法应期，磁场主动运用及大场、小场、人场的处理。", notes: [], mdFile: "./courses/lesson11-notes.md?v=20261129-reflection-v2" },
   { n: "12", title: "第十二课｜七星化解、三场论与天地人同频共振", status: "ready", summary: "五行通关、七星化解、三场论及本气活气余气、天地人同频共振、巧与力、高重热、二八定律。完整课堂笔记与原创图解。", notes: [], mdFile: "./courses/lesson12-notes.md?v=20261128-v1" }
 ];

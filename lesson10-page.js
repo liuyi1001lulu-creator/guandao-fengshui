@@ -6,7 +6,7 @@ async function renderLesson10(){
  const rule=(line)=>/^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?\s*$/.test(line);
  body.innerHTML="<div class='detailcat'>课程档案 · 第十课</div><h1>第十课｜天地人、八宅磁场与三元命的应用</h1><p>正在读取第十课课堂资料……</p>";
  try{
-  const res=await fetch("./courses/lesson10-notes.md?v=20261124-visuals");
+  const res=await fetch("./courses/lesson10-notes.md?v=20261129-v2");
   if(!res.ok)throw new Error("课堂笔记读取失败，状态码："+res.status);
   const lines=(await res.text()).replaceAll("\r","").split("\n");
   const parts=[];let current=null,html="",list=[];

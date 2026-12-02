@@ -98,7 +98,7 @@ async function renderLesson13(){
  const rule=(line)=>/^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?\s*$/.test(line);
  body.innerHTML="<div class='detailcat'>课程档案 · 第十三课</div><h1>第十三课｜化解方法、三场运用与四局制化</h1><p>正在读取第十三课课堂资料……</p>";
  try{
-  const res=await fetch("./courses/lesson13-notes.md?v=20261203-v1");
+  const res=await fetch("./courses/lesson13-notes.md?v=20261203-v2");
   if(!res.ok)throw new Error("课堂笔记读取失败，状态码："+res.status);
   const lines=(await res.text()).replaceAll("\r","").split("\n");
   const parts=[];let current=null,html="",list=[];

@@ -14,7 +14,7 @@ function lesson13Diagram(key){
    card(490,14,215,92,"趋吉避凶","加强吉星 · 三场分层处理",gold)+
    a(229,60,250,60)+a(467,60,488,60)+
    card(88,145,245,82,"三场原则","大场化解 · 小场调和 · 人场内练",blue)+
-   card(387,145,245,82,"四局制化","五鬼运财 · 催官正缘 · 文昌印禄 · 子孙贵人",gold)+
+   card(387,145,245,82,"四局制化","四组大场磁场 → 小场磁场对应",gold)+
    a(360,108,210,145)+a(360,108,510,145)+
    t(360,250,"先看整体，再定局部；先趋吉，再避凶",13,muted,600));
   case "case-flow":return flow([
@@ -63,6 +63,18 @@ function lesson13Diagram(key){
    ["④ 设计小场","门、主位、功能与物品相互配合"],
    ["⑤ 天地人同频","调和五行能量，不是简单借财"]
   ]);
+  case "make-steps":return flow([
+   ["① 找出大场","在无人状态下判断空间的先天本色"],
+   ["② 确定卦位","找到大场中需要处理的具体卦位"],
+   ["③ 小场内制化","在小场对应卦位做出克制大场的磁场"]
+  ]);
+  case "work-scenes":return svg(232,
+   card(14,18,215,78,"个体（商场）","门",jade)+
+   card(252,18,215,78,"办公室","工作场景",gold)+
+   card(490,18,215,78,"居家办公","先看整体房气",blue)+
+   r(72,126,576,74,red,.06)+
+   t(360,155,"大场能量充足 → 再做小场",18,red,700)+
+   t(360,180,"大场基础不足时，课堂认为不能直接做局",12,muted));
   case "ghost-a":return svg(282,
    card(18,18,205,70,"家宅大场","大门在巽 · 五鬼位在坤",red)+
    card(252,18,205,70,"工作室小场","按艮卦处理 · 开西南门",gold)+
@@ -80,12 +92,12 @@ function lesson13Diagram(key){
    ["调整能量之根","课堂认为正南可调整为伏位"],
    ["同步处理副作用","加强艮位，并化解人在绝命位置使用的问题"]
   ]);
-  case "four-types":return svg(248,
-   card(14,18,335,88,"催官正缘局","结婚 · 事业",jade)+
-   card(371,18,335,88,"文昌印禄","课堂提及桃花与机遇",gold)+
-   card(14,126,335,88,"五鬼运财局","课堂提及戒瘾、赌博",red)+
-   card(371,126,335,88,"子孙贵人局","本课只记录名称",blue)+
-   t(360,238,"各局完整做法仍需后续课堂资料",11,muted));
+  case "four-types":return svg(270,
+   card(14,18,335,94,"大绝命 → 小天医","催官正缘局 · 奇门",jade)+
+   card(371,18,335,94,"大六煞 → 小延年","文昌印禄局 · 五鬼运财局 · 金锁",gold)+
+   card(14,126,335,94,"大五鬼 → 小生气","五鬼运财局 · 戒瘾/赌博 · 金锁",red)+
+   card(371,126,335,94,"大祸害 → 小伏位","子孙贵人局 · 未验证",blue)+
+   t(360,250,"正缘与大桃花有区别；四组对应按课件记录",11,muted));
   default:return "";
  }
 }
@@ -98,7 +110,7 @@ async function renderLesson13(){
  const rule=(line)=>/^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?\s*$/.test(line);
  body.innerHTML="<div class='detailcat'>课程档案 · 第十三课</div><h1>第十三课｜化解方法、三场运用与四局制化</h1><p>正在读取第十三课课堂资料……</p>";
  try{
-  const res=await fetch("./courses/lesson13-notes.md?v=20261203-v2");
+  const res=await fetch("./courses/lesson13-notes.md?v=20261203-v3");
   if(!res.ok)throw new Error("课堂笔记读取失败，状态码："+res.status);
   const lines=(await res.text()).replaceAll("\r","").split("\n");
   const parts=[];let current=null,html="",list=[];
@@ -123,7 +135,7 @@ async function renderLesson13(){
   if(!parts.length)throw new Error("没有识别到章节标题");
   const nav=parts.map((p,i)=>"<button type='button' data-lesson13-part='"+i+"'><b>"+String(i+1).padStart(2,"0")+"</b><span>"+escText(p.title)+"</span></button>").join("");
   const content=parts.map((p,i)=>"<details class='lesson-part' id='lesson13-part-"+i+"'><summary><span class='lesson-part-title'>"+escText(p.title)+"</span><span class='lesson-part-summary'>第"+(i+1)+"部分</span></summary><div class='lesson-part-body reader-text'>"+p.html+"</div></details>").join("");
-  body.innerHTML="<div class='detailcat'>课程档案 · 第十三课</div><h1>第十三课｜化解方法、三场运用与四局制化</h1><div class='summary'>从实际案例学习补房气、断应期、风水五大步骤、趋吉避凶与三场化解，并重点整理五鬼运财局的A/B方案。正文按章节展开，配有原创知识图解。</div><section class='lesson-framework'><h2>本课知识章节（"+parts.length+"部分）</h2><nav class='lesson03-map-grid'>"+nav+"</nav><div class='lesson-parts'>"+content+"</div></section><div class='source'>资料来源：用户提供的第十三课听课笔记。课堂原记、整理归纳与待核事项分层呈现；原创图解用于辅助理解，不代表真实户型测绘或现实事件预测。</div>";
+  body.innerHTML="<div class='detailcat'>课程档案 · 第十三课</div><h1>第十三课｜化解方法、三场运用与四局制化</h1><div class='summary'>从实际案例学习补房气、断应期、风水五大步骤、趋吉避凶与三场化解；补全做局三步法、A开小场门/B造门及四组大场与小场对应关系。正文按章节展开，配有原创知识图解。</div><section class='lesson-framework'><h2>本课知识章节（"+parts.length+"部分）</h2><nav class='lesson03-map-grid'>"+nav+"</nav><div class='lesson-parts'>"+content+"</div></section><div class='source'>资料来源：用户提供的第十三课听课笔记。课堂原记、整理归纳与待核事项分层呈现；原创图解用于辅助理解，不代表真实户型测绘或现实事件预测。</div>";
   body.querySelector(".lesson-part")?.setAttribute("open","");
   body.querySelectorAll("[data-lesson13-part]").forEach(button=>button.addEventListener("click",()=>{const target=document.getElementById("lesson13-part-"+button.dataset.lesson13Part);if(target){target.open=true;target.scrollIntoView({behavior:"smooth",block:"start"});}}));
  }catch(e){body.innerHTML="<div class='detailcat'>课程档案 · 第十三课</div><h1>第十三课｜化解方法、三场运用与四局制化</h1><p>课程资料加载失败："+escText(e.message)+"</p>";}

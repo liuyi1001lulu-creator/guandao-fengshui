@@ -543,7 +543,8 @@ const lessons = [
   { n: "10", title: "第十课｜天地人、八宅磁场与三元命的应用", status: "ready", summary: "天地人认知、四种磁场的天/地/人取象、三元命、本命卦与流年天运，以及人与地、人与天、人与人的应用。", notes: [], mdFile: "./courses/lesson10-notes.md?v=20261129-v2" },
   { n: "11", title: "第十一课｜五鬼、祸害、六煞磁场与应期调和", status: "ready", summary: "五鬼、祸害、六煞的天地人取象，相位与理法应期，磁场主动运用及大场、小场、人场的处理。", notes: [], mdFile: "./courses/lesson11-notes.md?v=20261129-reflection-v2" },
   { n: "12", title: "第十二课｜七星化解、三场论与天地人同频共振", status: "ready", summary: "五行通关、七星化解、三场论及本气活气余气、天地人同频共振、巧与力、高重热、二八定律。完整课堂笔记与原创图解。", notes: [], mdFile: "./courses/lesson12-notes.md?v=20261128-v1" },
-  { n: "13", title: "第十三课｜化解方法、三场运用与四局制化", status: "ready", summary: "强直性脊柱炎课堂案例、补坤补房气、风水五大步骤、趋吉避凶、三场化解、做局三步法、A开小场门/B造门及四组大场与小场对应关系。", notes: [], mdFile: "./courses/lesson13-notes.md?v=20261203-v3" }
+  { n: "13", title: "第十三课｜化解方法、三场运用与四局制化", status: "ready", summary: "强直性脊柱炎课堂案例、补坤补房气、风水五大步骤、趋吉避凶、三场化解、做局三步法、A开小场门/B造门及四组大场与小场对应关系。", notes: [], mdFile: "./courses/lesson13-notes.md?v=20261203-v3" },
+  { n: "14", title: "第十四课｜造吉星与锁凶星", status: "ready", summary: "风水五大步骤、综合案例、四吉星布置速查、造吉星三大条件、锁凶星两大条件。", notes: [], mdFile: "./courses/lesson14-notes.md?v=20261204-v1" }
 ];
 
 const glossary=["三场论","五鬼运财局","催官正缘局","文昌印禄","子孙贵人局","补房气","化煞","高重热","小场化解大场","天干","地支","天干地支","《葬经》","藏风得气","七星环抱","青龙","白虎","朱雀","玄武","大太极","中太极","小太极","地气逆时针","无极","太极","两仪","阴阳","阴阳对应","此消彼长","阴阳互根","三才","天时","地利","人和","四象","少阳","太阳","少阴","太阴","春夏秋冬","八卦","河图","洛书","先天八卦","后天八卦","五行","木曰曲直","火曰炎上","土爰稼穑","金曰从革","水曰润下","水生木","木生火","火生土","土生金","金生水","十二地支","十二生肖","时辰","地支三合","地支三会","地支六合","六冲","六害","相刑","相破","地支藏干","长生十二态","天干五合","天干四冲","相位","理法","子位","虚宿","虚日鼠","五运经天图","二十四山","贪狼","巨门","禄存","文曲","廉贞","武曲","破军","辅弼","八宫磁场","大游年歌","数字磁场","三元命","七星蕴含","八宅明镜","阳宅三要","门主灶","立主","几何中心","CAD面积形心","天心位","缺角","缺宫","多退少补","大四方","四正位","四隅位","定磁场","定门","拱合论","大紫薇令"];
@@ -1208,6 +1209,14 @@ function openCourse(num) {
     showDetail();
     if (typeof renderLesson13 === "function") Promise.resolve(renderLesson13()).then(() => requestAnimationFrame(updateReadingProgress));
     else $("#detailBody").innerHTML = "<h1>第十三课｜化解方法、三场运用与四局制化</h1><p>第十三课页面脚本尚未加载，请刷新页面。</p>";
+    return;
+  }
+  if (num === "14") {
+    $("#detailType").textContent = "COURSE ARCHIVE · LESSON 14";
+    $("#detailBody").innerHTML = '<div class="detailcat">课程档案 · 第十四课</div><h1>第十四课｜造吉星与锁凶星</h1><div class="lesson03-loading">正在载入第十四课专属课堂资料……</div>';
+    showDetail();
+    if (typeof renderLesson14 === "function") Promise.resolve(renderLesson14()).then(() => requestAnimationFrame(updateReadingProgress));
+    else $("#detailBody").innerHTML = "<h1>第十四课｜造吉星与锁凶星</h1><p>第十四课页面脚本尚未加载，请刷新页面。</p>";
     return;
   }
 

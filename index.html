@@ -537,6 +537,49 @@ html, body { overflow-x: clip; }
  .gd-stem-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
  .gd-kv div { grid-template-columns: 78px minmax(0, 1fr); }
 }
+
+/* Lesson 13: responsive reading diagrams. Native HTML text follows the reading size preference. */
+.l13-reader{--l13-type:16px;--l13-title:18px;--l13-small:15px}
+.detail.font-sm .l13-reader{--l13-type:15px;--l13-title:17px;--l13-small:14px}
+.detail.font-lg .l13-reader{--l13-type:18px;--l13-title:20px;--l13-small:17px}
+.detail .l13-reader p,.detail .l13-reader li{font-size:var(--l13-type);line-height:1.85}
+.detail .l13-reader h4{font-size:var(--l13-title);line-height:1.55;margin:24px 0 12px}
+.l13-reader .l13-figure{padding:12px;margin:18px 0 24px;text-align:left;max-width:none}
+.l13-graphic-wrap{max-width:760px;margin:auto;min-width:0}
+.l13-diagram{display:grid;gap:10px;min-width:0;text-align:left;font-family:var(--sans);line-height:1.55}
+.l13-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.l13-flow{grid-template-columns:minmax(0,1fr);max-width:580px;margin:auto}
+.l13-diagram-card{min-width:0;border:1px solid #bdcec2;border-radius:9px;background:#edf2eb;padding:13px 15px;overflow-wrap:anywhere;color:#2e5545}
+.l13-tone-gold{background:#f4eee0;border-color:#d9c69e;color:#775d32}
+.l13-tone-red{background:#f7eeea;border-color:#e0beb4;color:#8b493d}
+.l13-tone-blue{background:#edf1f5;border-color:#bccbd8;color:#3a607b}
+.l13-diagram-title{font-size:var(--l13-title);font-weight:700;line-height:1.5}
+.l13-diagram-sub{font-size:var(--l13-type);color:#3f4941;margin-top:5px;line-height:1.65}
+.l13-arrow{text-align:center;color:#8a7146;font-weight:700;font-size:22px;line-height:1}
+.l13-diagram-note{grid-column:1/-1;color:#525a4f;font-size:var(--l13-small);background:#f3efe5;border-radius:6px;padding:10px 12px;line-height:1.65}
+.l13-reader .l13-figure figcaption{font-size:var(--l13-small);line-height:1.65;text-align:center;color:#665e4e;margin-top:12px}
+.l13-ratio{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.l13-ratio>div{display:flex;flex-direction:column;padding:10px 12px;background:#edf2eb;border-radius:8px;color:#2e5545;font-size:var(--l13-type)}
+.l13-ratio>div+div{background:#f4eee0;color:#775d32}
+.l13-ratio strong{font-size:calc(var(--l13-title) + 7px);line-height:1.4}
+.l13-ratio-bar{display:flex;height:14px;border-radius:7px;overflow:hidden}
+.l13-ratio-bar span:first-child{width:80%;background:#46735c}
+.l13-ratio-bar span:last-child{width:20%;background:#b49a63}
+.l13-reader .l13-table{font-size:var(--l13-small);line-height:1.7}
+.l13-reader .l13-table th,.l13-reader .l13-table td{white-space:normal;overflow-wrap:anywhere}
+@media(max-width:640px){
+ .l13-reader .l13-figure{padding:8px;margin:16px 0 22px}
+ .l13-grid{grid-template-columns:minmax(0,1fr)}
+ .l13-diagram-card{padding:12px}
+ .l13-reader .l13-table[data-cols="2"] th:first-child,.l13-reader .l13-table[data-cols="2"] td:first-child{width:32%}
+ .l13-reader .l13-table:not([data-cols="2"]) thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .l13-reader .l13-table:not([data-cols="2"]),.l13-reader .l13-table:not([data-cols="2"]) tbody,.l13-reader .l13-table:not([data-cols="2"]) tr,.l13-reader .l13-table:not([data-cols="2"]) td{display:block;width:auto}
+ .l13-reader .l13-table:not([data-cols="2"]) tr{padding:10px 12px;border-bottom:1px solid #e5dac8}
+ .l13-reader .l13-table:not([data-cols="2"]) tr:last-child{border-bottom:0}
+ .l13-reader .l13-table:not([data-cols="2"]) td{padding:5px 0;border:0;white-space:normal;font-weight:400;color:#4c5048}
+ .l13-reader .l13-table:not([data-cols="2"]) td::before{content:attr(data-label);display:block;color:#385546;font-size:var(--l13-small);font-weight:700;margin-bottom:2px}
+}
+
 </style>
 </head>
 <body>
@@ -723,7 +766,7 @@ html, body { overflow-x: clip; }
 <script defer src="lesson10-page.js?v=20261129-v2"></script>
 <script defer src="lesson11-page.js?v=20261129-reflection-v2"></script>
 <script defer src="lesson12-page.js?v=20261128-v1"></script>
-<script defer src="lesson13-page.js?v=20261203-v3"></script>
+<script defer src="lesson13-page.js?v=20261203-reading-v4"></script>
 <script defer src="interactive-atlas.js?v=20261129-v1"></script>
 <script defer src="app.js?v=20261203-lesson13-v3"></script>
 </body>

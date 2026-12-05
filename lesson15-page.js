@@ -5,7 +5,7 @@ function renderLesson15(){
  const cells=(line)=>line.trim().replace(/^\|/,"").replace(/\|$/,"").split("|").map(x=>x.trim());
  const rule=(line)=>/^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?\s*$/.test(line);
  body.innerHTML="<div class='detailcat'>课程档案 · 第十五课</div><h1>第十五课｜化煞：先避凶，再化煞</h1><p>正在读取第十五课课堂资料……</p>";
- fetch("./courses/lesson15-notes.md?v=20261205-v1")
+ return fetch("./courses/lesson15-notes.md?v=20261205-v1")
   .then(res=>{if(!res.ok)throw new Error("课堂笔记读取失败，状态码："+res.status);return res.text();})
   .then(source=>{
    const lines=source.replaceAll("\r","").split("\n");

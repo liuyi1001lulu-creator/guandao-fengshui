@@ -139,6 +139,19 @@ function lesson15Diagram(key){
   out+=rr(65,370,630,25,"#e7eee3","#bdcec2",12)+tx(380,387,"课件图示：气口或对应方位 · 铜葫芦 + 一对麒麟",12,"#315b45");
   return svg("动土煞","课件用“地气不稳”概括，列举地铁、矿区、修路、修管道、打井等。",out);
  }
+ case "empty-building":{
+  let out=building(65,125,300,218,"烂尾楼 / 空置商厦","#d6d9d3","#87918a");
+  out+=rr(82,105,265,26,"#b8b6aa","#8d8c81",4,1);
+  out+=path("M95 125 L95 343 M150 125 L150 343 M205 125 L205 343 M260 125 L260 343 M315 125 L315 343","#8f9890",2,"7 6");
+  out+=path("M65 178 L365 178 M65 235 L365 235 M65 292 L365 292","#9ba39a",2,"6 6");
+  out+=rr(110,205,42,34,"#69716c","#59615c",3,1)+rr(215,205,42,34,"#69716c","#59615c",3,1)+rr(270,263,42,34,"#69716c","#59615c",3,1);
+  out+=path("M365 240 C425 240 470 240 520 240","#a05b49",3,"8 7")+arrow(445,240,535,240,"#a05b49",4);
+  out+=house(545,205,112,84)+pill(545,296,112,"住宅","#f4eee0","#765c35");
+  out+=tree(410,345,.75)+tree(480,345,.75);
+  out+=pill(58,355,220,"阳台：高大粗枝绿植","#e7eee3","#315b45")+pill(315,355,220,"天然材质麒麟，对准空楼","#f4eee0","#765c35");
+  out+=tx(205,88,"人气少、使用活动不足",13,"#77694f");
+  return svg("空楼煞","烂尾楼或长期缺少人气的商厦，课堂归为生气不足的外部格局。",out);
+ }
  case "beam":{
   let out=rr(55,112,650,245,"#f7f2e7","#c8b894",12,2)+rr(75,130,610,30,"#e7e0d2","#b9aa8c",4,1);
   out+=rr(125,160,500,36,"#aa8b61","#806947",5,2)+ln(135,168,615,168,"#e0cda5",2);
@@ -185,11 +198,11 @@ async function renderLesson15(){
  const inline=(v)=>escText(v).replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>").replace(/\*(.+?)\*/g,"<em>$1</em>");
  const cells=(line)=>line.trim().replace(/^\|/,"").replace(/\|$/,"").split("|").map(x=>x.trim());
  const rule=(line)=>/^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?\s*$/.test(line);
- const shapeTitles=["四象无理","天斩煞","路冲煞","角煞","飞檐煞","反光煞","破口煞","电磁煞","动土煞","房梁煞"];
- const shapeSubs=["门口四象与左右辅弼","两楼之间的狭长空隙","道路直线指向住宅","建筑尖角朝向住宅","屋檐、屋角朝向住宅","玻璃反射光线","阴暗开口、缺口","电塔、信号塔、变电站","地铁、修路、打井等","横梁位于室内空间上方"];
+ const shapeTitles=["天斩煞","路冲煞","角煞","飞檐煞","反光煞","破口煞","电磁煞","动土煞","空楼煞","房梁煞"];
+ const shapeSubs=["两楼之间的狭长空隙","道路直线或十字路口冲向住宅","建筑尖角朝向住宅窗户","屋顶角、阁楼或屋檐朝向住宅","玻璃反射光线","阴暗开口、缺口朝向窗口","电塔、信号塔、高压线、变电站","地铁、工地、修路、打井等","烂尾楼、低人气商厦","横梁位于室内空间上方"];
  body.innerHTML="<div class='detailcat'>课程档案 · 第十五课</div><h1>第十五课｜化煞：先避凶，再化煞</h1><p>正在读取第十五课课堂资料……</p>";
  try{
-  const res=await fetch("./courses/lesson15-notes.md?v=20261205-v2");
+  const res=await fetch("./courses/lesson15-notes.md?v=20261206-l15-notes-v5");
   if(!res.ok)throw new Error("课堂笔记读取失败，状态码："+res.status);
   const lines=(await res.text()).replaceAll("\r","").split("\n");
   const parts=[];let current=null,html="",list=[],ordered=[];
@@ -232,10 +245,10 @@ async function renderLesson15(){
   flush();if(current)current.html=html;
   if(!parts.length)throw new Error("没有识别到章节标题");
   const nav=parts.map((p,i)=>"<button type='button' data-lesson15-part='"+i+"'><b>"+String(i+1).padStart(2,"0")+"</b><span>"+escText(p.title)+"</span></button>").join("");
-  const quick=[["先避凶，再化煞","先判断影响，再选择处理方式",0],["十类形煞图解","从四象格局到房梁煞",2],["化煞物件象意","麒麟、狮子、大象、八卦镜等",3],["本课判断流程","看形、看向、看影响、再处理",4]].map(q=>"<button type='button' data-lesson15-part='"+q[2]+"'><strong>"+q[0]+"</strong><span>"+q[1]+"</span></button>").join("");
+  const quick=[["先避凶，再化煞","先给房子治病，再练童子功",0],["四象格局与龙砂穴水","青龙、白虎、朱雀、玄武及住宅形势",1],["十类形煞图解","从天斩煞到空楼煞、房梁煞",2],["化煞物件与三点定位","承接、转化与物件分工",3]].map(q=>"<button type='button' data-lesson15-part='"+q[2]+"'><strong>"+q[0]+"</strong><span>"+q[1]+"</span></button>").join("");
   const shapeIndex=shapeTitles.map((title,i)=>"<button type='button' data-lesson15-shape='"+i+"'><b>"+String(i+1).padStart(2,"0")+"</b><strong>"+title+"</strong><small>"+shapeSubs[i]+"</small></button>").join("");
   const content=parts.map((p,i)=>"<details class='lesson-part' id='lesson15-part-"+i+"'><summary><span class='lesson-part-title'>"+escText(p.title)+"</span><span class='lesson-part-summary'>第"+(i+1)+"部分</span></summary><div class='lesson-part-body reader-text l13-reader'>"+p.html+"</div></details>").join("");
-  body.innerHTML="<div class='detailcat'>课程档案 · 第十五课</div><div class='l15-hero'><div><div class='l15-hero-kicker'>COURSE ARCHIVE · LESSON 15</div><h1>化煞：先避凶，再化煞</h1><p>先辨形势，再看指向；先判断是否真正影响住宅，再讨论如何处理。</p><blockquote>形煞物倒下，看能不能影响到你。</blockquote><div class='l15-hero-tags'><span>四象格局</span><span>十类形煞</span><span>物件象意</span></div></div><div class='l15-hero-mark'><span>形</span><small>先识其形<br>再论其势</small></div></div><div class='summary'>本课围绕外部形态、住宅朝向与化煞次序展开。以下按课堂笔记及课件截图整理；图解为辅助理解的结构示意，不替代原始课件。</div><section class='lesson-framework'><h2>四个重点复习入口</h2><nav class='l15-quick'>"+quick+"</nav><h2>十类形煞 · 图解索引</h2><nav class='l15-shape-index'>"+shapeIndex+"</nav><h2>本课知识章节（"+parts.length+"部分）</h2><nav class='lesson03-map-grid'>"+nav+"</nav><div class='lesson-parts'>"+content+"</div></section><div class='source'>资料来源：本轮用户提供的第十五课课件截图。按可辨认内容整理；未在截图中明确出现的化解方法、距离阈值及问答不作推测补全。图解为原创学习示意，并非原课件复刻。传统风水象意不替代建筑安全、环境检测或医疗判断。</div>";
+  body.innerHTML="<div class='detailcat'>课程档案 · 第十五课</div><div class='l15-hero'><div><div class='l15-hero-kicker'>COURSE ARCHIVE · LESSON 15</div><h1>化煞：先避凶，再化煞</h1><p>先给房子治病：看整体四象、辨认十类形煞，再按方向与影响选择处理方法。</p><blockquote>形煞物倒下，看能不能影响到你。</blockquote><div class='l15-hero-tags'><span>四象格局</span><span>十类形煞</span><span>物件象意</span></div></div><div class='l15-hero-mark'><span>形</span><small>先识其形<br>再论其势</small></div></div><div class='summary'>本课先讲四象格局、龙砂穴水向与住宅整体状态，再讲十类形煞、对应物件、三点定位以及距离和楼层判断。正文以课堂口述为主，保留老师的案例和判断口径。</div><section class='lesson-framework'><h2>四个重点复习入口</h2><nav class='l15-quick'>"+quick+"</nav><h2>十类形煞 · 图解索引</h2><nav class='l15-shape-index'>"+shapeIndex+"</nav><h2>本课知识章节（"+parts.length+"部分）</h2><nav class='lesson03-map-grid'>"+nav+"</nav><div class='lesson-parts'>"+content+"</div></section><div class='source'>资料来源：本轮补充的第十五课课堂口述。按课堂术语、案例与讲解顺序整理；未展开的“三点定位”中两个转化点保留待补。图解为原创学习示意。传统风水象意不替代建筑安全、环境检测或医疗判断。</div>";
   body.querySelector(".lesson-part")?.setAttribute("open","");
   body.querySelectorAll("[data-lesson15-part]").forEach(button=>button.addEventListener("click",()=>{
    const target=document.getElementById("lesson15-part-"+button.dataset.lesson15Part);

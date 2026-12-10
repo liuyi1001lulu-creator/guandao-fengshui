@@ -44,10 +44,32 @@ function lesson16Diagram(key,selected=0){
  default:return "";
  }
 }
+
+function lesson16Lookup(key,value){
+ const e=L16e, med=key==="meridians", a=(med?L16med:L16fu)[value];
+ const dirs={0:"正北",30:"东北偏北",60:"东北偏东",90:"正东",120:"东南偏东",150:"东南偏南",180:"正南",210:"西南偏南",240:"西南偏西",270:"正西",300:"西北偏西",330:"西北偏北"};
+ const fields=med?[["地支与方位",a[0]+" · "+dirs[a[3]],a[3]+"°"],["课堂对应中药",a[2],a[1]]]:[["天数（上）",a[3]+" 个",a[2]],["地数（下）",a[4]+" 个",a[1]+" · 合计 "+(a[3]+a[4])+" 个"]];
+ let info='<div class="l16-lookup-results">'+fields.map(v=>'<div><small>'+e(v[0])+'</small><strong>'+e(v[1])+'</strong><span>'+e(v[2])+'</span></div>').join("")+'</div>';
+ if(!med)return info+lesson16Diagram(key,value);
+ const cx=160,cy=151,r=91;
+ const pos=(i,rr)=>[cx+rr*Math.sin(i*Math.PI/6),cy-rr*Math.cos(i*Math.PI/6)];
+ const p=pos(value,r-16);
+ let b='<svg class="l16-lookup-dial" viewBox="0 0 320 306" role="img" aria-label="上南下北左东右西的十二经络定位圆盘" xmlns="http://www.w3.org/2000/svg"><circle cx="160" cy="151" r="116" fill="#f0eadc" stroke="#b6a77f"/><circle cx="160" cy="151" r="69" fill="#e6ece0" stroke="#a3b09a"/>';
+ b+='<line x1="160" y1="151" x2="'+p[0]+'" y2="'+p[1]+'" stroke="#a96650" stroke-width="2.5"/><circle cx="160" cy="151" r="4" fill="#a96650"/>';
+ L16med.forEach((v,i)=>{let q=pos(i,r);b+='<circle cx="'+q[0]+'" cy="'+q[1]+'" r="16" fill="'+(i===value?"#31594c":"#e3dac5")+'"/><text x="'+q[0]+'" y="'+(q[1]+5)+'" text-anchor="middle" font-size="16" fill="'+(i===value?"#fff":"#776340")+'">'+e(v[0])+'</text>';});
+ b+='<g font-size="15" text-anchor="middle" fill="#31594c"><text x="160" y="22">南</text><text x="160" y="291">北</text><text x="22" y="157">东</text><text x="298" y="157">西</text></g></svg>';
+ return info+b;
+}
+function lesson16LookupCard(key){
+ const med=key==="meridians", order=med?[6,7,8,9,10,11,0,1,2,3,4,5]:[0,1,2,3,4,5,6,7], initial=med?10:0;
+ const data=med?L16med:L16fu;
+ return '<div class="l16-lookup"><h4>'+ (med?"十二经络方位速查":"太一符数量与排列查询")+'</h4><label class="l16-sr">'+(med?"选择经络":"选择卦位")+'</label><select aria-label="'+(med?"选择经络":"选择卦位")+'" class="l16-picker" data-l16-picker="'+key+'">'+order.map(i=>'<option value="'+i+'"'+(i===initial?' selected':'')+'>'+L16e(med?data[i][1]:data[i][0]+"卦 · "+data[i][1])+'</option>').join("")+'</select><div class="l16-live" aria-live="polite">'+lesson16Lookup(key,initial)+'</div><p class="l16-lookup-caption">'+(med?"上南下北 · 左东右西｜课堂对应关系，仅供复习":"圆形示意太一符数量，上方天数、下方地数")+'</p></div>';
+}
+
 function lesson16Styles(){
  if(document.getElementById("l16-styles"))return;
  const s=document.createElement("style");s.id="l16-styles";s.textContent=".l16-hero{background:linear-gradient(130deg,#274d41,#3c6655);color:#fff8e8;padding:26px 24px;border-radius:16px;margin:12px 0 20px}.l16-hero h1{color:inherit;margin:10px 0}.l16-hero p{color:#e8eee2}.l16-review{border:1px solid #d7d4ca;border-radius:14px;overflow:hidden;margin:16px 0 24px}.l16-review details+details{border-top:1px solid #dedbd2}.l16-review summary{display:flex;align-items:center;gap:14px;padding:17px 16px;cursor:pointer;list-style:none}.l16-review summary::-webkit-details-marker{display:none}.l16-review summary:after{content:'⌄';margin-left:auto;color:#6f796d;font-size:22px}.l16-review details[open] summary:after{content:'⌃'}.l16-num{flex:none;display:grid;place-items:center;width:44px;height:44px;background:#e1e9dd;color:#3d624e;border-radius:9px;font-size:18px;font-weight:700}.l16-review strong{display:block;font-size:17px}.l16-review small{display:block;color:#77796d;margin-top:4px;font-size:13px}.l16-answer{padding:0 18px 18px 74px;line-height:1.8}.l16-answer button{display:inline-block;margin-top:9px;border:1px solid #a7b9a4;background:#edf1e8;padding:7px 12px;border-radius:7px;color:#31594c;cursor:pointer}.l16-figure{margin:20px 0;padding:10px;border:1px solid #d9cdb1;border-radius:14px;background:#fbf8f0}.l16-svg{display:block;width:100%;height:auto;max-width:760px;margin:auto}.l16-figure figcaption{text-align:center;color:#776b52;font-size:13px;line-height:1.6;margin-top:8px}.l16-picker{width:100%;padding:10px;margin-bottom:8px;border:1px solid #b7bfae;border-radius:8px;background:#fffdf6;color:#31594c;font:inherit}.l16-nav{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.l16-nav button{border:1px solid #d6cbb2;border-radius:8px;background:#f5f0e4;padding:8px 10px;color:#31594c;cursor:pointer}.l16-hero small{letter-spacing:.12em}.l16-figure .l16-live{max-width:760px;margin:auto}@media(max-width:500px){.l16-answer{padding-left:18px}.l16-review summary{gap:10px;padding:15px 11px}.l16-review strong{font-size:16px}.l16-review small{font-size:12px}.l16-num{width:38px;height:38px}.l16-hero{padding:18px 14px}.l16-figure{padding:4px}}";
- document.head.appendChild(s);
+ s.textContent+=".l16-lookup{border:1px solid #d7d4ca;background:#fffdf8;border-radius:16px;padding:16px;margin:16px 0;color:#31594c;box-sizing:border-box}.l16-lookup h4{font-size:19px;margin:0 0 12px;color:#253e34}.l16-lookup .l16-picker{display:block;width:100%;box-sizing:border-box;border-radius:24px;padding:12px 16px;font-size:16px;min-height:46px;background:#f8f7f2;color:#243c32}.l16-lookup-results{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0 5px}.l16-lookup-results>div{min-width:0}.l16-lookup-results small{font-size:12px;color:#74786c;display:block}.l16-lookup-results strong{display:block;font-size:clamp(17px,4vw,24px);line-height:1.5;color:#31594c;overflow-wrap:anywhere}.l16-lookup-results>div+div strong{color:#977742}.l16-lookup-results span{font-size:13px;color:#74786c}.l16-lookup-dial{display:block;width:100%;height:auto;max-width:420px;margin:auto}.l16-lookup-caption{font-size:12px!important;text-align:center;color:#77796c;margin:4px 0}.l16-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}@media(max-width:500px){.l16-lookup{padding:12px 10px}.l16-review .l16-answer{padding:0 10px 14px}.l16-lookup-results{gap:8px}}";document.head.appendChild(s);
 }
 async function renderLesson16(){
  lesson16Styles();
@@ -65,7 +87,7 @@ async function renderLesson16(){
  const f=line.match(/^@图 ([a-z-]+) \| (.+)$/);
  if(f){flush();let k=f[1],d=lesson16Diagram(k);if(!d)throw Error("图解缺失："+k);
  let options=k==="fu-picker"?L16fu.map((a,i)=>[a[0]+"卦 · "+a[1],i]):k==="meridians"?L16med.map((a,i)=>[a[1]+" · "+a[0]+"位",i]):null;
- html+='<figure class="lesson10-figure l16-figure">'+(options?'<label>选择查询项目<select class="l16-picker" data-l16-picker="'+k+'">'+options.map(a=>'<option value="'+a[1]+'">'+e(a[0])+'</option>').join("")+'</select></label>':'')+'<div class="l16-live">'+d+'</div><figcaption>'+e(f[2])+'</figcaption></figure>';continue;}
+ html+=options?lesson16LookupCard(k):'<figure class="lesson10-figure l16-figure"><div class="l16-live">'+d+'</div><figcaption>'+e(f[2])+'</figcaption></figure>';continue;}
  if(line.startsWith("### ")){flush();html+="<h4>"+inline(line.slice(4))+"</h4>";continue;}
  if(line.trim().startsWith("|")&&i+1<lines.length&&/^\s*\|?[\s:|-]+$/.test(lines[i+1])){flush();const heads=cells(line);i+=2;let rows=[];while(i<lines.length&&lines[i].trim().startsWith("|")){rows.push(cells(lines[i]));i++;}i--;html+='<div class="lesson03-table-wrap l13-table-wrap"><table class="lesson03-table l13-table" data-cols="'+heads.length+'"><thead><tr>'+heads.map(x=>"<th>"+inline(x)+"</th>").join("")+'</tr></thead><tbody>'+rows.map(row=>"<tr>"+heads.map((h,j)=>'<td data-label="'+e(h)+'">'+inline(row[j]||"")+"</td>").join("")+"</tr>").join("")+"</tbody></table></div>";continue;}
  if(line.startsWith("- ")){items.push(line.slice(2));continue;}flush();if(line.trim())html+="<p>"+inline(line)+"</p>";
@@ -79,10 +101,10 @@ async function renderLesson16(){
  ["十二精药与七宝香","中药分类、香药及五行对应","十二精药与七宝香取增益之象。生气对应七宝香，延年绝命对应金香，天医对应火香，辅弼对应木香，六煞对应水香。",[7,8]],
  ["十二经络与药王镇","二十四山、十二地支、经络与中药","一卦三山，一山15度。十二地支与十二经络、中药方位对应，课堂以三点定位案例说明其数理取象。",[9,10]]
  ];
- const reviewHtml=review.map((a,i)=>'<details><summary><span class="l16-num">'+String(i+1).padStart(2,"0")+'</span><span><strong>'+e(a[0])+'</strong><small>'+e(a[1])+'</small></span></summary><div class="l16-answer">'+e(a[2])+'<div>'+a[3].map(n=>'<button type="button" data-l16-jump="'+n+'">查看 '+e(parts[n].title)+'</button>').join(" ")+'</div></div></details>').join("");
+ const reviewHtml=review.map((a,i)=>'<details><summary><span class="l16-num">'+String(i+1).padStart(2,"0")+'</span><span><strong>'+e(a[0])+'</strong><small>'+e(a[1])+'</small></span></summary><div class="l16-answer">'+e(a[2])+(i===3?lesson16LookupCard("fu-picker"):i===5?lesson16LookupCard("meridians"):"")+'<div>'+a[3].map(n=>'<button type="button" data-l16-jump="'+n+'">查看 '+e(parts[n].title)+'</button>').join(" ")+'</div></div></details>').join("");
  body.innerHTML='<div class="detailcat">课程档案 · 第十六课</div><div class="l16-hero"><small>COURSE ARCHIVE · LESSON 16</small><h1>补宫补角与中药风水</h1><p>气场调和 · 同频共振 · 太极点</p><p>天地人三才 / 太一符与河图数 / 十二经络与二十四山</p></div><section class="lesson-framework"><h2>第十六课重点复习速查</h2><p>点击展开六个重点，或跳转到完整笔记。</p><div class="l16-review">'+reviewHtml+'</div><h2>本课知识章节</h2><nav class="l16-nav">'+parts.map((p,i)=>'<button type="button" data-l16-jump="'+i+'">'+e(p.title)+'</button>').join("")+'</nav><div class="lesson-parts">'+parts.map((p,i)=>'<details class="lesson-part" id="lesson16-part-'+i+'"><summary><span class="lesson-part-title">'+e(p.title)+'</span><span class="lesson-part-summary">第'+(i+1)+'部分</span></summary><div class="lesson-part-body reader-text l13-reader">'+p.html+'</div></details>').join("")+'</div></section>';
  body.querySelector(".lesson-part")?.setAttribute("open","");
  body.querySelectorAll("[data-l16-jump]").forEach(b=>b.addEventListener("click",()=>{const t=document.getElementById("lesson16-part-"+b.dataset.l16Jump);if(t){t.open=true;t.scrollIntoView({behavior:"smooth",block:"start"});}}));
- body.querySelectorAll("[data-l16-picker]").forEach(b=>b.addEventListener("change",()=>{b.closest("figure").querySelector(".l16-live").innerHTML=lesson16Diagram(b.dataset.l16Picker,Number(b.value));}));
+ body.querySelectorAll("[data-l16-picker]").forEach(b=>b.addEventListener("change",()=>{b.closest(".l16-lookup").querySelector(".l16-live").innerHTML=lesson16Lookup(b.dataset.l16Picker,Number(b.value));}));
  }catch(err){body.innerHTML="<h1>第十六课｜补宫补角与中药风水</h1><p>课程资料加载失败："+e(err.message)+"</p>";}
 }

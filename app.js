@@ -1384,11 +1384,16 @@ function renderAtlas(tab = activeAtlasTab) {
   if (tab === "compass") window.GUANDAO_ATLAS.mountCompass(stage, 180);
   else if (tab === "branches") window.GUANDAO_ATLAS.mountBranches(stage, "branches");
   else if (tab === "bagua") window.GUANDAO_ATLAS.mountBaguaCompare(stage);
+  else if (tab === "timing") window.GUANDAO_TIMING?.mount(stage);
+  if (tab === "timing") setHash("#atlas=timing");
+  else if (window.location.hash === "#atlas=timing") setHash("#atlas");
 }
 
 function openAtlas(tab) {
   activeAtlasTab = tab || "compass";
+  closeNote({ skipHash: true });
   setView("atlas");
+  if (activeAtlasTab === "timing") setHash("#atlas=timing");
 }
 
 // Global Search Modal (Ctrl+K / header button)
@@ -1509,6 +1514,12 @@ function setupSearch(view, input) {
 function applyHashRoute() {
   const raw = decodeURIComponent((window.location.hash || "").replace(/^#/, ""));
   if (!raw) return;
+  if (raw === "atlas=timing") {
+    closeNote({ skipHash: true });
+    activeAtlasTab = "timing";
+    setView("atlas", { skipHash: true });
+    return;
+  }
   if (raw.startsWith("note=")) {
     openNote(raw.slice(5));
     return;

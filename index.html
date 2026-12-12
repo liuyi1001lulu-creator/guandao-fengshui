@@ -645,7 +645,7 @@ html, body { overflow-x: clip; }
    <label class="searchbar"><span aria-hidden="true">⌕</span><input id="homeSearchInput" type="search" aria-label="搜索知识条目" placeholder="搜索太极、河图、地支藏干、课程笔记……" required></label>
    <button type="submit">搜索</button>
   </form>
-  <div class="actions"><button data-go="foundation">开始学习　→</button><button class="secondary" data-go="courses">查看课程档案</button><button class="secondary" data-open-atlas="compass">交互罗盘图谱</button></div>
+  <div class="actions"><button data-go="foundation">开始学习　→</button><button class="secondary" data-go="courses">查看课程档案</button><button class="secondary" data-open-atlas="compass">交互罗盘图谱</button><button class="secondary" data-open-atlas="timing">门主灶应期速查</button></div>
  </div>
  <div class="stats">
   <div class="stat"><small>课程档案</small><strong id="courseCount">10</strong></div>
@@ -743,6 +743,7 @@ html, body { overflow-x: clip; }
   <button type="button" class="chip active" data-atlas-tab="compass">后天八卦 · 二十四山罗盘</button>
   <button type="button" class="chip" data-atlas-tab="branches">十天干 · 十二地支关系图盘</button>
   <button type="button" class="chip" data-atlas-tab="bagua">先后天八卦交互对照</button>
+  <button type="button" class="chip" data-atlas-tab="timing">八星与门主灶应期</button>
  </div>
  <div id="atlasStage"></div>
 </section>
@@ -810,7 +811,8 @@ html, body { overflow-x: clip; }
 <script defer src="lesson14-page.js?v=20261204-v1"></script>
 <script defer src="lesson15-page.js?v=20261206-l15-complete-v5"></script>
 <script defer src="lesson16-page.js?v=20261211-hero-fix"></script>
-<script defer src="lesson17-page.js?v=20261211-hero-fix"></script>
-<script defer src="app.js?v=20261211-lesson17-v1"></script>
+<script defer src="lesson17-page.js?v=20261212-timing"></script>
+<script defer src="timing-lookup.js?v=20261212-v1"></script>
+<script defer src="app.js?v=20261212-timing-v1"></script>
 </body>
 </html>

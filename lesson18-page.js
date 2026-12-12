@@ -5,20 +5,38 @@ function l18find(v){return L18data.find(a=>a[2].split(" ").includes(v));}
 function l18convert(v,sex){return v.replace(/5/g,sex==="m"?"2":"8");}
 function l18segments(v,sex){const s=l18convert(v,sex);let a=[],last=-1;for(let i=0;i<s.length;i++){if(s[i]==="0")continue;if(last>=0){let d=l18find(s[last]+s[i]);a.push({pair:s.slice(last,i+1),star:d?.[0]||"待核",gap:i-last>1,from:last,to:i});}last=i;}return a;}
 function l18row(a){return '<div class="l18-row"><b>'+L16e(a.pair)+'</b><span class="'+(L18data.findIndex(d=>d[0]===a.star)<4?"l18-good":"l18-bad")+'">'+(a.gap?"卡顿·":"")+L16e(a.star)+'</span></div>';}
-function l18output(key,raw,sex,herbs){
+
+function l18root(n){while(n>9)n=String(n).split("").reduce((a,b)=>a+Number(b),0);return n;}
+function l18ming(year,sex,boundary){
+ if(!/^\d{4}$/.test(String(year))||Number(year)<1900||Number(year)>2100||!["before","after"].includes(boundary))return null;
+ let y=Number(year)-(boundary==="before"?1:0),sum=l18root(y),formula=sex==="m"?11-sum:4+sum,n=l18root(formula),mapped=n===5;
+ if(mapped)n=sex==="m"?2:8;
+ const gua=["","坎","坤","震","巽","","乾","兑","艮","离"],name=["","坎一","坤二","震三","巽四","","乾六","兑七","艮八","离九"],element=["","水","土","木","木","","金","金","土","火"],east=[1,3,4,9].includes(n);
+ return {y,sum,formula,n,mapped,gua:gua[n],name:name[n],element:element[n],east,group:east?"东四命":"西四命",digits:east?"1349":"2786"};
+}
+function l18mingPanel(year,sex,boundary,s){
+ let a=l18ming(year,sex,boundary);
+ if(!a)return '<h4>三元命与号码匹配</h4><p>输入出生年份，并确认出生在当年立春前还是立春后，即可计算本命卦。</p>';
+ let tail=s.slice(-4),valid=[...s].filter(x=>x!=="0"),match=valid.filter(x=>a.digits.includes(x)).length,tailValid=[...tail].filter(x=>x!=="0"),tailMatch=tailValid.filter(x=>a.digits.includes(x)).length;
+ let formula=(sex==="m"?"11 − ":"4 + ")+a.sum+" = "+a.formula+(a.formula>9?" → "+l18root(a.formula):"")+(a.mapped?" → "+a.n+"（中宫寄命）":"");
+ return '<h4>三元命与号码匹配</h4><div class="l16-lookup-results"><div><small>本命卦 · 五行</small><strong>'+a.name+' · '+a.element+'</strong></div><div><small>命组</small><strong>'+a.group+'</strong></div></div><p>取用年份：'+a.y+'；年份化简：'+a.sum+'；'+formula+'。</p><p>课堂选数方向：<b>'+a.digits+'</b></p>'+(s.length===11?'<div class="l18-row"><span>全号同组数字（不计0）</span><b>'+match+' / '+valid.length+'</b></div><div class="l18-row"><span>后四位同组数字（不计0）</span><b>'+tailMatch+' / '+tailValid.length+'</b></div><p>异组数字：'+([...new Set(valid.filter(x=>!a.digits.includes(x)))].join("、")||"无")+'。数字5已按性别转换；统计仅是同组数字对照，不是吉凶评分，仍应结合相邻磁场。</p>':'<p>输入11位手机号后显示全号与后四位的同组数字对照。</p>');
+}
+
+function l18output(key,raw,sex,herbs,year='',boundary=''){
  if(key==="single"){let a=L18single.find(d=>d[0]===raw)||L18single[1];return '<h4>'+a[0]+' · '+a[1]+'</h4><p>'+a[2]+'</p>';}
  if(key==="herbs"){let a=herbs[raw]||herbs["乾"];return '<h4>'+L16e(a[0])+'</h4><p>'+L16e(a[1])+'</p>';}
  if(key==="timing"){let a=L18data.find(d=>d[0]===raw)||L18data[0];return '<div class="l16-lookup-results"><div><small>五行</small><strong>'+a[1]+'</strong></div><div><small>应期</small><strong>'+a[3]+'</strong></div></div>';}
  let v=raw.replace(/\D/g,"").slice(0,key==="pair"?2:11),s=l18convert(v,sex);
  if(key==="pair"){let a=l18find(s);return a?'<div class="l16-lookup-results"><div><small>磁场 · '+s+'</small><strong>'+a[0]+'</strong></div><div><small>五行 · 应期</small><strong>'+a[1]+'</strong><p>'+a[3]+'</p></div></div>':'<p>'+(!v||v.length!==2?"请输入两位数字。":v.includes("0")?"含0，需结合前后数字判断卡顿。":"待核")+'</p>';}
- if(v.length!==11)return '<p>请输入11位数字。仅在本页浏览器本地计算，不上传、不保存。</p>';
+ const ming=l18mingPanel(year,sex,boundary,s);
+ if(v.length!==11)return ming+'<p>请输入11位数字。仅在本页浏览器本地计算，不上传、不保存。</p>';
  let a=l18segments(v,sex),tail=l18segments(v.slice(-4),sex),counts=L18data.map(d=>[d[0],a.filter(x=>x.star===d[0]).length]).filter(d=>d[1]).sort((a,b)=>b[1]-a[1]);
- return '<p>转换后：'+L16e(s.slice(0,3))+' · '+L16e(s.slice(3,7))+' · '+L16e(s.slice(7))+'</p><h4>后四位定性</h4>'+tail.map(l18row).join("")+'<h4>完整磁场拆解</h4>'+a.map(l18row).join("")+'<h4>结党成势统计</h4>'+counts.map(d=>'<div class="l18-row"><span>'+d[0]+'</span><b>'+d[1]+'组</b></div>').join("")+'<p>0跨位按课堂卡顿例子处理；连续或首尾0的完整规则待核。统计为课堂组合练习，不作个人运势预测。</p>';
+ return ming+'<p>转换后：'+L16e(s.slice(0,3))+' · '+L16e(s.slice(3,7))+' · '+L16e(s.slice(7))+'</p><h4>后四位定性</h4>'+tail.map(l18row).join("")+'<h4>完整磁场拆解</h4>'+a.map(l18row).join("")+'<h4>结党成势统计</h4>'+counts.map(d=>'<div class="l18-row"><span>'+d[0]+'</span><b>'+d[1]+'组</b></div>').join("")+'<p>0跨位按课堂卡顿例子处理；连续或首尾0的完整规则待核。统计为课堂组合练习，不作个人运势预测。</p>';
 }
 function l18widget(key,herbs){
- let title={pair:"两位数字磁场查询",phone:"手机号磁场拆解",single:"奇门八神速查",timing:"数字磁场应期",herbs:"八卦药材对应查询"}[key],start={pair:"13",phone:"",single:"1",timing:"生气",herbs:"乾"}[key];
+ let title={pair:"两位数字磁场查询",phone:"手机号数字能量分析器",single:"奇门八神速查",timing:"数字磁场应期",herbs:"八卦药材对应查询"}[key],start={pair:"13",phone:"",single:"1",timing:"生气",herbs:"乾"}[key];
  let opts=key==="single"?L18single.map(x=>x[0]):key==="timing"?L18data.map(x=>x[0]):key==="herbs"?["坎","坤","震","巽","乾","兑","艮","离"]:null;
- return '<div class="l16-lookup l18-tool" data-l18-tool="'+key+'"><h4>'+title+'</h4>'+(opts?'<select class="l16-picker" aria-label="'+title+'" data-l18-value>'+opts.map(x=>'<option'+(x===start?' selected':'')+'>'+x+'</option>').join("")+'</select>':'<input class="l16-picker" aria-label="'+title+'" data-l18-value type="text" inputmode="numeric" autocomplete="off" maxlength="'+(key==="pair"?2:11)+'" value="'+start+'" placeholder="'+(key==="pair"?"输入两位数字":"输入11位数字")+'"><select class="l16-picker" data-l18-sex aria-label="数字5转换规则"><option value="m">男性 · 5转2</option><option value="f">女性 · 5转8</option></select>')+'<div class="l18-result" aria-live="polite">'+l18output(key,start,"m",herbs)+'</div></div>';
+ return '<div class="l16-lookup l18-tool" data-l18-tool="'+key+'"><h4>'+title+'</h4>'+(opts?'<select class="l16-picker" aria-label="'+title+'" data-l18-value>'+opts.map(x=>'<option'+(x===start?' selected':'')+'>'+x+'</option>').join("")+'</select>':'<input class="l16-picker" aria-label="'+title+'" data-l18-value type="text" inputmode="numeric" autocomplete="off" maxlength="'+(key==="pair"?2:11)+'" value="'+start+'" placeholder="'+(key==="pair"?"输入两位数字":"输入11位数字")+'"><select class="l16-picker" data-l18-sex aria-label="数字5转换规则"><option value="m">男性 · 5转2</option><option value="f">女性 · 5转8</option></select>')+(key==="phone"?'<label>出生年份<input class="l16-picker" data-l18-year type="text" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="如1994"></label><label>出生时段<select class="l16-picker" data-l18-boundary><option value="">请选择立春前后</option><option value="after">当年立春后（含立春时刻）</option><option value="before">当年立春前（按上一年）</option></select></label>':'')+'<div class="l18-result" aria-live="polite">'+l18output(key,start,"m",herbs)+'</div></div>';
 }
 function l18figure(key,herbs){
  if(["pair","phone","single","timing","herbs"].includes(key))return l18widget(key,herbs);
@@ -63,6 +81,6 @@ async function renderLesson18(){
  const review=parts.map((p,i)=>'<button type="button" data-l18-jump="'+i+'">'+e(p.title)+'</button>').join("");
  body.innerHTML='<article class="l16-book l18-book"><div class="l16-hero"><small>观道 · 风水学习笔记 · 第十八课</small><h1>数字能量、手机号论断与偷天药王阵</h1><p class="l16-intro">东西四宫 · 八星组合 · 号码论断 · 应期 · 药王阵</p></div><details class="l16-toc"><summary>课程目录 · 13个章节</summary><nav class="l16-nav">'+review+'</nav></details><div class="l16-nav"><button data-l18-jump="2">两位数字查询 ↓</button><button data-l18-jump="3">手机号拆解 ↓</button><button data-l18-jump="4">奇门八神 ↓</button><button data-l18-jump="8">应期查询 ↓</button><button data-l18-jump="11">药材查询 ↓</button></div><div class="l16-chapters">'+parts.map((p,i)=>'<section class="l16-section" id="lesson18-part-'+i+'"><h2>'+e(p.title)+'</h2><div class="reader-text l16-reading">'+p.html+'</div></section>').join("")+'</div><section class="l16-section"><h2>重点复习入口</h2><nav class="l16-nav">'+review+'</nav></section></article>';
  body.querySelectorAll("[data-l18-jump]").forEach(b=>b.addEventListener("click",()=>document.getElementById("lesson18-part-"+b.dataset.l18Jump)?.scrollIntoView({behavior:"smooth",block:"start"})));
- body.querySelectorAll("[data-l18-tool]").forEach(b=>{const v=b.querySelector("[data-l18-value]"),sex=b.querySelector("[data-l18-sex]"),render=()=>{b.querySelector(".l18-result").innerHTML=l18output(b.dataset.l18Tool,v.value,sex?.value||"m",herbs);};v.addEventListener("input",render);sex?.addEventListener("change",render);});
+ body.querySelectorAll("[data-l18-tool]").forEach(b=>{const v=b.querySelector("[data-l18-value]"),sex=b.querySelector("[data-l18-sex]"),year=b.querySelector("[data-l18-year]"),boundary=b.querySelector("[data-l18-boundary]"),render=()=>{b.querySelector(".l18-result").innerHTML=l18output(b.dataset.l18Tool,v.value,sex?.value||"m",herbs,year?.value||"",boundary?.value||"");};v.addEventListener("input",render);sex?.addEventListener("change",render);year?.addEventListener("input",render);boundary?.addEventListener("change",render);});
  }catch(err){body.innerHTML="<h1>第十八课｜数字能量、手机号论断与偷天药王阵</h1><p>课程资料加载失败："+e(err.message)+"</p>";}
 }

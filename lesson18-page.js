@@ -46,6 +46,7 @@ function l18figure(key,herbs){
  const dot=(x,y,n,l,col)=>'<circle cx="'+x+'" cy="'+y+'" r="32" fill="'+col+'"/>'+t(x,y+1,n,23,"white")+t(x,y+18,l,11,"white");
  const link=(a,b)=>{let d=l18find(a.n+b.n);return '<line x1="'+a.x+'" y1="'+a.y+'" x2="'+b.x+'" y2="'+b.y+'" stroke="'+c[d?.[0]]+'" stroke-width="2.6" opacity=".85"/>';};
  const legend=names=>'<div class="l18-legend">'+names.map(n=>'<span style="color:'+c[n]+'">━ '+n+'</span>').join("")+'</div>';
+ if(key==="human-field"){return svg('<circle cx="170" cy="124" r="112" fill="#e7e0d0" stroke="#ac9b77" stroke-width="1.5"/><circle cx="170" cy="124" r="79" fill="#dce8d7" stroke="#91a88d" stroke-width="1.5"/><circle cx="170" cy="124" r="43" fill="#31594c" stroke="#31594c"/>'+t(170,131,"人",24,"white")+t(170,190,"地",19)+t(170,225,"天",19),252);}
  if(key==="east"||key==="west"){let ns=key==="east"?[["1","坎·水","#506d80"],["3","震·木","#64896a"],["4","巽·木","#64896a"],["9","离·火","#b76150"]]:[["2","坤·土","#b2975c"],["7","兑·金","#92998f"],["8","艮·土","#b2975c"],["6","乾·金","#92998f"]];let a=ns.map((d,i)=>({n:d[0],l:d[1],c:d[2],x:i%2?278:62,y:i<2?45:220}));let b="";a.forEach((v,i)=>a.slice(i+1).forEach(w=>b+=link(v,w)));a.forEach(v=>b+=dot(v.x,v.y,v.n,v.l,v.c));return svg(b+t(170,270,key==="east"?"水生木 → 木生火":"土金相生",16),282)+legend(["天医","生气","延年"]);}
  if(key==="cross"){let a=[..."1349"].map((n,i)=>({n,x:45,y:35+i*62})),b=[..."2786"].map((n,i)=>({n,x:295,y:35+i*62})),s="";a.forEach(v=>b.forEach(w=>s+=link(v,w)));[...a,...b].forEach(v=>s+='<circle cx="'+v.x+'" cy="'+v.y+'" r="21" fill="'+(v.x<100?"#527561":"#9d895f")+'"/>'+t(v.x,v.y+7,v.n,20,"white"));return svg(s,254)+legend(["绝命","祸害","五鬼","六煞"]);}
  if(key==="chain"||key==="example"){let arr=key==="chain"?[["81","五鬼"],["14","生气"],["49","天医"],["91","延年"]]:[["18","五鬼"],["82","生气"],["21","绝命"],["19","延年"],["98","祸害"],["86","天医"],["62","延年"],["26","延年"],["608","卡顿天医"]];return arr.map(a=>l18row({pair:a[0],star:a[1]})).join("");}
@@ -61,7 +62,7 @@ async function renderLesson18(){
  const inline=v=>e(v).replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>");
  const cells=v=>v.trim().replace(/^\|/,"").replace(/\|$/,"").split("|").map(x=>x.trim());
  try{
- const res=await fetch("./courses/lesson18-notes.md?v=20261212-v1");if(!res.ok)throw Error("课堂笔记读取失败："+res.status);
+ const res=await fetch("./courses/lesson18-notes.md?v=20261213-slides");if(!res.ok)throw Error("课堂笔记读取失败："+res.status);
  const md=await res.text(),herbs=l18herbs(md),lines=md.replaceAll("\r","").split("\n"),parts=[];let current=null,html="",items=[];
  const flush=()=>{if(items.length){html+="<ul>"+items.map(x=>"<li>"+inline(x)+"</li>").join("")+"</ul>";items=[];}};
  for(let i=0;i<lines.length;i++){

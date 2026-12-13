@@ -1,10 +1,12 @@
 
 const L18data=[["生气","阳木","14 41 67 76 39 93 28 82","亥卯未"],["天医","阳土","13 31 68 86 49 94 27 72","寅午戌"],["延年","阳金","19 91 78 87 34 43 26 62","巳酉丑"],["伏位","阴木","11 22 33 44 66 77 88 99","亥卯未"],["绝命","阴金","12 21 69 96 48 84 37 73","巳酉丑"],["五鬼","阴火","18 81 79 97 36 63 24 42","寅午戌"],["六煞","阴水","16 61 47 74 38 83 29 92","申子辰"],["祸害","阴土","17 71 89 98 46 64 23 32","寅午戌"]];
+const L18strength=[["延年","19 91","78 87","34 43","26 62"],["天医","13 31","68 86","49 94","27 72"],["生气","14 41","67 76","39 93","28 82"],["伏位","11 22","88 99","66 77","33 44"],["六煞","16 61","47 74","38 83","29 92"],["祸害","17 71","89 98","46 64","23 32"],["五鬼","18 81","79 97","36 63","24 42"],["绝命","12 21","69 96","84 48","37 73"]];
+function l18strengthOf(v){for(const row of L18strength){for(let i=1;i<row.length;i++){if(row[i].split(" ").includes(v))return ["最强","强","较弱","最弱"][i-1];}}return null;}
 const L18single=[["0","空亡","卡顿、不稳定"],["1","值符","甲木、领导力、掌控力"],["2","腾蛇","灵活、多杂"],["3","太阴","精致、暗中成事"],["4","六合","合作、交际、人脉"],["5","白虎","刚烈、冲突"],["6","玄武","信仰、玄学、城府"],["7","九地","稳定、踏实"],["8","九天","格局、眼光"],["9","空亡","卡顿、不稳定"]];
 function l18find(v){return L18data.find(a=>a[2].split(" ").includes(v));}
 function l18convert(v,sex){return v.replace(/5/g,sex==="m"?"2":"8");}
-function l18segments(v,sex){const s=l18convert(v,sex);let a=[],last=-1;for(let i=0;i<s.length;i++){if(s[i]==="0")continue;if(last>=0){let d=l18find(s[last]+s[i]);a.push({pair:s.slice(last,i+1),star:d?.[0]||"待核",gap:i-last>1,from:last,to:i});}last=i;}return a;}
-function l18row(a){return '<div class="l18-row"><b>'+L16e(a.pair)+'</b><span class="'+(L18data.findIndex(d=>d[0]===a.star)<4?"l18-good":"l18-bad")+'">'+(a.gap?"卡顿·":"")+L16e(a.star)+'</span></div>';}
+function l18segments(v,sex){const s=l18convert(v,sex);let a=[],last=-1;for(let i=0;i<s.length;i++){if(s[i]==="0")continue;if(last>=0){let d=l18find(s[last]+s[i]);const pair=s.slice(last,i+1);a.push({pair,star:d?.[0]||"待核",strength:l18strengthOf(pair),gap:i-last>1,from:last,to:i});}last=i;}return a;}
+function l18row(a){return '<div class="l18-row"><b>'+L16e(a.pair)+'</b><span class="'+(L18data.findIndex(d=>d[0]===a.star)<4?"l18-good":"l18-bad")+'">'+(a.gap?"卡顿·":"")+L16e(a.star)+'</span>'+(a.strength?'<small class="l18-strength">'+a.strength+'</small>':'')+'</div>';}
 
 function l18root(n){while(n>9)n=String(n).split("").reduce((a,b)=>a+Number(b),0);return n;}
 function l18ming(year,sex,boundary){
@@ -27,11 +29,11 @@ function l18output(key,raw,sex,herbs,year='',boundary=''){
  if(key==="herbs"){let a=herbs[raw]||herbs["乾"];return '<h4>'+L16e(a[0])+'</h4><p>'+L16e(a[1])+'</p>';}
  if(key==="timing"){let a=L18data.find(d=>d[0]===raw)||L18data[0];return '<div class="l16-lookup-results"><div><small>五行</small><strong>'+a[1]+'</strong></div><div><small>应期</small><strong>'+a[3]+'</strong></div></div>';}
  let v=raw.replace(/\D/g,"").slice(0,key==="pair"?2:11),s=l18convert(v,sex);
- if(key==="pair"){let a=l18find(s);return a?'<div class="l16-lookup-results"><div><small>磁场 · '+s+'</small><strong>'+a[0]+'</strong></div><div><small>五行 · 应期</small><strong>'+a[1]+'</strong><p>'+a[3]+'</p></div></div>':'<p>'+(!v||v.length!==2?"请输入两位数字。":v.includes("0")?"含0，需结合前后数字判断卡顿。":"待核")+'</p>';}
+ if(key==="pair"){let a=l18find(s);return a?'<div class="l16-lookup-results"><div><small>磁场 · '+s+'</small><strong>'+a[0]+'</strong></div><div><small>强弱等级</small><strong>'+ (l18strengthOf(s)||"待核") +'</strong></div><div><small>五行 · 应期</small><strong>'+a[1]+'</strong><p>'+a[3]+'</p></div></div>':'<p>'+(!v||v.length!==2?"请输入两位数字。":v.includes("0")?"含0，需结合前后数字判断卡顿。":"待核")+'</p>';}
  const ming=l18mingPanel(year,sex,boundary,s);
  if(v.length!==11)return ming+'<p>请输入11位数字。仅在本页浏览器本地计算，不上传、不保存。</p>';
- let a=l18segments(v,sex),tail=l18segments(v.slice(-4),sex),counts=L18data.map(d=>[d[0],a.filter(x=>x.star===d[0]).length]).filter(d=>d[1]).sort((a,b)=>b[1]-a[1]);
- return ming+'<p>转换后：'+L16e(s.slice(0,3))+' · '+L16e(s.slice(3,7))+' · '+L16e(s.slice(7))+'</p><h4>后四位定性</h4>'+tail.map(l18row).join("")+'<h4>完整磁场拆解</h4>'+a.map(l18row).join("")+'<h4>结党成势统计</h4>'+counts.map(d=>'<div class="l18-row"><span>'+d[0]+'</span><b>'+d[1]+'组</b></div>').join("")+'<p>0跨位按课堂卡顿例子处理；连续或首尾0的完整规则待核。统计为课堂组合练习，不作个人运势预测。</p>';
+ let a=l18segments(v,sex),tail=l18segments(v.slice(-4),sex),counts=L18data.map(d=>[d[0],a.filter(x=>x.star===d[0]).length]).filter(d=>d[1]).sort((a,b)=>b[1]-a[1]),strengthCounts=["最强","强","较弱","最弱"].map(t=>[t,a.filter(x=>x.strength===t).length]).filter(d=>d[1]);
+ return ming+'<p>转换后：'+L16e(s.slice(0,3))+' · '+L16e(s.slice(3,7))+' · '+L16e(s.slice(7))+'</p><p>每组相邻数字均标注所属磁场及强弱等级；强弱按本课补充图示逐组查询。</p><h4>后四位定性</h4>'+tail.map(l18row).join("")+'<h4>完整磁场拆解</h4>'+a.map(l18row).join("")+'<h4>磁场强弱统计</h4>'+strengthCounts.map(d=>'<div class="l18-row"><span>'+d[0]+'</span><b>'+d[1]+'组</b></div>').join("")+'<h4>结党成势统计</h4>'+counts.map(d=>'<div class="l18-row"><span>'+d[0]+'</span><b>'+d[1]+'组</b></div>').join("")+'<p>0跨位按课堂卡顿例子处理；连续或首尾0的完整规则待核。统计为课堂组合练习，不作个人运势预测。</p>';
 }
 function l18widget(key,herbs){
  let title={pair:"两位数字磁场查询",phone:"手机号数字能量分析器",single:"奇门八神速查",timing:"数字磁场应期",herbs:"八卦药材对应查询"}[key],start={pair:"13",phone:"",single:"1",timing:"生气",herbs:"乾"}[key];
@@ -54,7 +56,7 @@ function l18figure(key,herbs){
  return "";
 }
 function l18herbs(md){let o={};let rules=[["坎卦",["坎"]],["坤卦、乾卦",["坤","乾"]],["震卦、巽卦",["震","巽"]],["兑卦",["兑"]],["艮卦、离卦",["艮","离"]]];for(let [title,keys] of rules){let m=md.split("### "+title+"\n")[1]?.trim().split("\n")[0];for(let k of keys)o[k]=[title,m||"待核"];}return o;}
-function lesson18Styles(){if(document.getElementById("l18-styles"))return;let s=document.createElement("style");s.id="l18-styles";s.textContent=".l18-book .l16-hero{display:block;position:static;width:100%;height:auto;max-width:100%}.l18-tool{min-width:0;text-align:left}.l18-tool input,.l18-tool select{display:block;width:100%;min-width:0;box-sizing:border-box;margin:8px 0;font-size:16px}.l18-row{display:flex;gap:12px;align-items:center;justify-content:space-between;border-bottom:1px solid #dfe3d8;padding:10px 4px;line-height:1.5}.l18-row b{color:#31594c}.l18-good{color:#416b52}.l18-bad{color:#a15c49}.l18-legend{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;font-size:14px}.l18-tree .l18-row{background:#e8ede3;margin:6px;border-radius:8px;padding:10px}.l18-tree .l18-row b{flex:0 0 5em}.l18-tree .l18-row span{flex:1}.l18-result p{overflow-wrap:anywhere}.l18-result h4{margin:16px 0 6px}";document.head.appendChild(s);}
+function lesson18Styles(){if(document.getElementById("l18-styles"))return;let s=document.createElement("style");s.id="l18-styles";s.textContent=".l18-book .l16-hero{display:block;position:static;width:100%;height:auto;max-width:100%}.l18-tool{min-width:0;text-align:left}.l18-tool input,.l18-tool select{display:block;width:100%;min-width:0;box-sizing:border-box;margin:8px 0;font-size:16px}.l18-row{display:flex;gap:12px;align-items:center;justify-content:space-between;border-bottom:1px solid #dfe3d8;padding:10px 4px;line-height:1.5}.l18-row b{color:#31594c}.l18-good{color:#416b52}.l18-bad{color:#a15c49}.l18-legend{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;font-size:14px}.l18-tree .l18-row{background:#e8ede3;margin:6px;border-radius:8px;padding:10px}.l18-tree .l18-row b{flex:0 0 5em}.l18-tree .l18-row span{flex:1}.l18-result p{overflow-wrap:anywhere}.l18-result h4{margin:16px 0 6px}.l18-strength{color:#9a8355;white-space:nowrap;font-size:11px}";document.head.appendChild(s);}
 
 async function renderLesson18(){
  lesson16Styles();lesson18Styles();

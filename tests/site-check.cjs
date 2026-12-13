@@ -24,6 +24,21 @@ async function check(){
       page.on('console',msg=>{if(msg.type()==='error')errors.push('console: '+msg.text())});
       await page.goto('http://127.0.0.1:'+port+'/index.html',{waitUntil:'load'});
       await page.locator('#homeCards [data-home]').first().waitFor({state:'visible'});
+      assert(await page.locator('a[href="./number-energy/"]').isVisible(),'complete analysis link missing');
+      await page.goto('http://127.0.0.1:'+port+'/number-energy/index.html');
+      await page.locator('#year').fill('1994');
+      await page.locator('#phone').fill('15500000001');
+      assert.equal(await page.locator('#results h2').count(),12,'expected twelve chapters');
+      assert((await page.locator('#results').innerText()).includes('离9命'),'example ming gua mismatch');
+      assert((await page.locator('#results').innerText()).includes('18800000001'),'female five conversion failed');
+      await page.locator('#goal').selectOption('career');
+      assert((await page.locator('#results').innerText()).includes('事业稳定与延年'),'goal selection failed');
+      assert(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth),'horizontal overflow');
+      await page.locator('#phone').fill('123');
+      await page.locator('#copy').click();
+      assert((await page.locator('#error').innerText()).includes('11位'),'invalid input should not be copied');
+      await page.goto('http://127.0.0.1:'+port+'/index.html',{waitUntil:'load'});
+      await page.locator('#homeCards [data-home]').first().waitFor({state:'visible'});
       let sectionChecks=[];
       const clickNav=async id=>{
         if(device.isMobile){await page.locator('#menuBtn').click();await page.locator('#layout').waitFor({state:'attached'});if(id==='foundation')await page.screenshot({path:'artifacts/mobile-navigation.png',fullPage:false});}
@@ -128,3 +143,4 @@ async function check(){
 }
 fs.mkdirSync('artifacts',{recursive:true});
 check().catch(err=>{console.error('GUANDAO_BROWSER_FATAL',err.stack||err);process.exitCode=1;server.close()});
+

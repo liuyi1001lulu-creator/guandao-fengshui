@@ -190,7 +190,7 @@ footer{text-align:center;color:#89948c;font-size:12px;padding:20px}
 
 <footer>观道 · 手机号数字能量综合分析器 / 民俗知识参考工具，不作为现实决策或结果保证</footer>
 
-<script src="../lesson18-page.js"></script>
+<script src="../lesson18-page.js?v=20261214-number-energy"></script>
 <script>
 "use strict";
 
@@ -385,6 +385,14 @@ function renderStarSummary(pairs) {
   }).join("");
 }
 
+function renderTailRecommendations(tails,ming) {
+  if(!tails.length) return "";
+  return `<h3>建议重点研究的候选尾号</h3><div class="recommend-grid">${tails.map(t=>{
+    const detail=scanPairs(t).map(p=>`${p.pair}${p.star||"待补"}（${p.level||"未收录"}）`).join(" → ");
+    return `<div class="recommend-card"><strong>${escapeHtml(t)}</strong><small>按${escapeHtml(ming.group)}组合筛选</small><p>${escapeHtml(detail)}</p></div>`;
+  }).join("")}</div>`;
+}
+
 function renderControls(pairs) {
   const findings=getControls(pairs);
   if (!findings.length) return `<p class="muted">当前号码未识别到可检查的凶星组合。</p>`;
@@ -447,7 +455,8 @@ function renderAnalysis(a) {
   const kinLabels=["兄弟朋友","自己","子女","事业"];
   const kinHtml=kinLabels.map((label,i)=>{
     const d=kinDigits[i]||"—";
-    const meaning=d==="8"?"九天：格局、眼光、大局观":d==="9"?"空亡：自身定位或行动取象有空缺／不稳定":"单宫象义尚待课程资料补充";
+    const single=L18single.find(item=>item[0]===d);
+    const meaning=single?`${single[1]}：${single[2]}`:"单宫象义尚待课程资料补充";
     return `<tr><td>${label}</td><td><strong>${d}</strong></td><td>${escapeHtml(meaning)}</td></tr>`;
   }).join("");
   const futureMap = Object.fromEntries([...new Set(L18data.map(row=>row[3]))].map(branch=>[branch,L18data.filter(row=>row[3]===branch).map(row=>row[0])]));
@@ -473,6 +482,42 @@ function renderAnalysis(a) {
     family:{title:"婚恋与家庭",lines:["延年有稳定、责任与家庭方面的课程取象；观察延年强弱及尾部是否稳定收尾。","六亲按本报告尾四位依次展示兄弟朋友、自己、子女、事业宫位取象；宫位映射以你提供的示例为当前规则。"],tails:[]}
   };
   const advice=adviceMap[a.goal]||adviceMap.personal;
+  if(ming.group==="西四命"){
+    if(a.goal==="personal"){
+      advice.title="少言控祸害 · 西四命天医配置 · 强延年收尾";
+      advice.lines=[
+        "减少祸害结党；若保留祸害，重点观察后续是否出现伏位（辅弼）形成制衡线索。",
+        "财富方向可研究27（最弱天医）或68／86（强天医），再结合延年承接；天医属于课堂象义，不代表现实收益保证。",
+        "西四命延年组合中，78／87为强、26／62为最弱；事业稳定方向可优先研究78／87。",
+        "五鬼不需要堆积，保留适量思维灵活的取象即可。"
+      ];
+      advice.tails=["278","8678"];
+    } else if(a.goal==="wealth"){
+      advice.lines=[
+        "西四命天医组合包括68／86（强）和27／72（最弱）；按实际需求选择强弱，不应单纯追求最强磁场。",
+        "可研究27＋78（天医最弱、延年强）或86＋67＋78（天医、生气、延年均为强组合），再核对完整号码衔接。",
+        "课程强调“天医不催运”，不能把天医直接等同于必然进财。"
+      ];
+      advice.tails=["278","8678"];
+    } else if(a.goal==="career"){
+      advice.lines=[
+        "西四命延年组合为78／87（强）与26／62（最弱）；事业稳定方向可重点研究78／87。",
+        "可观察生气组合67／76（强）与延年承接，兼顾发展与稳定。"
+      ];
+      advice.tails=["78","678"];
+    } else if(a.goal==="study"){
+      advice.lines=[
+        "西四命生气组合包括67／76（强）与28／82（最弱）；学习方向可优先研究67／76。",
+        "可进一步观察生气与延年的衔接，不要只增加单一磁场次数。"
+      ];
+      advice.tails=["67","678"];
+    } else {
+      advice.tails=[];
+      if(a.goal==="communication"||a.goal==="public"){
+        advice.lines.push("当前课程表中的祸害、六煞组合均涉及东、西组数字交叉；本工具暂不自动拼成纯西四命尾号，需按你确认的跨组搭配规则再筛选。");
+      }
+    }
+  }
   const matchPct=a.matchDen?Math.round(a.matchCount/a.matchDen*100):0;
   const missing=STAR_DATA.filter(s=>(counts[s.star]||0)===0).map(s=>s.star);
   const present=STAR_DATA.filter(s=>(counts[s.star]||0)>0).map(s=>s.star);
@@ -605,8 +650,8 @@ function renderAnalysis(a) {
     </div>
     <p><strong>本次选号目标：</strong>${escapeHtml(advice.title)}</p>
     <ul class="conclusion-list">${advice.lines.map(x=>`<li>${escapeHtml(x)}</li>`).join("")}</ul>
-    ${advice.tails.length && ming.group==="东四命"?`<h3>建议重点研究的尾号</h3><div class="recommend-grid">${advice.tails.map(t=>`<div class="recommend-card"><strong>${t}</strong><small>${t==="91"?"大延年":t==="491"?"天医＋大延年":"天医叠加＋大延年"}</small><p>${t==="91"?"91大延年":t==="491"?"49天医＋91大延年":"94、49天医＋91大延年"}</p></div>`).join("")}</div>`:""}
-    <div class="insight">${ming.group==="东四命"?"当前为东四命，示例尾号按东四命选号方向给出。":"当前不是东四命，示例中的491/9491不作为直接推荐，需要按本命命组重新筛选。"}最终还要逐组核对数字强弱、连续组合、0卡顿与尾部收尾。</div>
+    ${renderTailRecommendations(advice.tails,ming)}
+    <div class="insight">当前为${ming.group}，候选尾号按对应命组及已录入的磁场强弱表组合，仅供筛选参考。最终仍需逐组核对数字强弱、连续组合、0卡顿、凶星制衡与尾部收尾。</div>
   `));
 
   // 12

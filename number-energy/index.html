@@ -1,0 +1,748 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>观道 · 手机号数字能量综合分析器</title>
+<style>
+:root{--green:#213b31;--green2:#315845;--green3:#e8f0e9;--gold:#b99a5b;--ink:#202923;--muted:#6e7b73;--line:#e1e8e2;--paper:#f5f6f3;--white:#fff;--red:#a65343;--redbg:#f6e9e4;--blue:#466a7c;--bluebg:#e8f0f4}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:system-ui,-apple-system,"Microsoft Yahei",sans-serif;line-height:1.6}
+header{background:linear-gradient(120deg,#1d382e,#315744);color:#fff;padding:34px max(22px,calc((100vw - 1180px)/2))}
+header small{letter-spacing:.18em;color:#c5d8ca;font-size:12px}
+header h1{font-size:30px;line-height:1.25;margin:10px 0 8px}
+header p{margin:0;color:#d6e2d9}
+.version{display:inline-block;margin-top:14px;border:1px solid #ffffff44;border-radius:30px;padding:4px 11px;color:#e6eee8;font-size:12px}
+.wrap{max-width:1180px;margin:26px auto;padding:0 18px;display:grid;grid-template-columns:330px minmax(0,1fr);gap:22px;align-items:start}
+.panel{background:var(--white);border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:16px;box-shadow:0 5px 20px #253c2c08}
+.panel h2{font-size:18px;margin:0 0 14px;color:#263c30}
+.panel h3{font-size:15px;margin:18px 0 10px;color:#344b3d}
+label.field{display:block;font-size:13px;color:#637168;margin:16px 0 7px}
+input[type=number],input[type=tel],select{font:inherit;width:100%;border:1px solid #d6e0d8;border-radius:9px;padding:11px 12px;background:#fbfcfa;color:var(--ink)}
+input:focus,select:focus{outline:2px solid #b7d0bf;outline-offset:1px}
+.choices{display:flex;gap:18px;flex-wrap:wrap}
+.choices label{font-size:14px;color:#2e4135}
+.choices input{accent-color:var(--green2)}
+button{border:0;border-radius:9px;padding:12px 16px;background:var(--green2);color:white;font-size:15px;cursor:pointer}
+button:hover{filter:brightness(1.06)}
+button.secondary{background:#edf2ed;color:#31503d;border:1px solid #dce7dd}
+button.ghost{background:#fff;color:#31503d;border:1px solid #dce7dd}
+#run{width:100%;margin-top:20px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.actions button{flex:1;min-width:100px}
+.muted{color:var(--muted);font-size:13px;line-height:1.65}
+.note{padding:13px 14px;border-radius:10px;background:#f7f5ed;border:1px solid #ece5d1;color:#756641;font-size:13px;line-height:1.65}
+.notice-blue{padding:13px 14px;border-radius:10px;background:var(--bluebg);border:1px solid #d7e4eb;color:#405f70;font-size:13px;line-height:1.65}
+.error{color:#b44335;min-height:20px;font-size:13px;margin-top:8px}
+.results-empty{min-height:250px;display:grid;place-items:center;text-align:center;color:#77847b}
+.results-empty strong{display:block;font-size:20px;color:#405648;margin-bottom:6px}
+.eyebrow{font-size:12px;letter-spacing:.08em;color:#718076;text-transform:uppercase}
+.hero-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.metric{background:#f5f8f5;border:1px solid #e6ede7;border-radius:12px;padding:14px}
+.metric .k{font-size:12px;color:var(--muted)}
+.metric strong{display:block;font-size:22px;color:#294a37;margin:3px 0}
+.metric .sub{font-size:12px;color:#78847c}
+.tag{display:inline-block;border-radius:30px;padding:4px 9px;background:#edf4ee;color:#42644b;font-size:12px}
+.tag.bad{background:var(--redbg);color:var(--red)}
+.tag.neutral{background:#eef0ed;color:#68736b}
+.gua-title{display:flex;align-items:center;gap:12px}
+.gua-symbol{width:56px;height:56px;display:grid;place-items:center;border-radius:14px;background:#edf4ee;color:#2e5b3e;font-size:29px}
+.gua-title strong{font-size:20px;display:block}
+.digit-strip{display:flex;gap:5px;flex-wrap:wrap;margin:12px 0}
+.digit{position:relative;min-width:34px;flex:1;text-align:center;border-radius:8px;background:#eef1ed;padding:9px 4px;font-weight:700;font-size:17px;color:#33443a}
+.digit.match{background:#dcebdd;color:#315e40}
+.digit.converted{outline:2px solid #c5a76a}
+.digit small{display:block;font-size:9px;font-weight:500;color:#6e7b73;line-height:1.2}
+.pair-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.pair-card{border:1px solid var(--line);border-radius:11px;padding:12px;background:#fbfcfb;display:grid;grid-template-columns:70px 1fr;gap:8px;align-items:center}
+.pair-card.good{border-left:4px solid #6d9a75}
+.pair-card.bad{border-left:4px solid #c77a68}
+.pair-card.unknown{border-left:4px solid #aeb8b0}
+.pair-card.zero{border-left:4px solid #9da49e;background:#f5f6f4}
+.pair-code{font-size:20px;font-weight:750;color:#2c4435}
+.pair-meta strong{display:block;font-size:14px}
+.pair-meta small{display:block;color:var(--muted);font-size:11px}
+.pair-foot{grid-column:1/-1;border-top:1px solid #edf0ec;padding-top:6px;color:#748078;font-size:11px}
+.tail-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.tail-card{padding:13px;border:1px solid var(--line);border-radius:10px;background:#fafcf9}
+.tail-card strong{font-size:23px;display:block;color:#2b4b37}
+.tail-card span{font-size:13px}
+.summary{padding:16px;border-radius:12px;background:#f3f7f3;border:1px solid #e1ebe2;line-height:1.8}
+.summary p{margin:0 0 9px}
+.summary p:last-child{margin-bottom:0}
+.summary strong{color:#2e5039}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mini-box{background:#f7f9f7;border:1px solid #e8eee8;border-radius:10px;padding:13px}
+.mini-box strong{font-size:18px;display:block;color:#31513c}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:560px}
+th,td{padding:9px 10px;border-bottom:1px solid #edf0ed;text-align:left;white-space:nowrap}
+th{color:#53645a;background:#f5f7f4;font-weight:650}
+.star-good{color:#42734e}.star-bad{color:#a85545}
+.level{color:#65736a;font-size:12px}
+details{border:1px solid var(--line);border-radius:11px;padding:12px 14px;background:#fff}
+details+details{margin-top:10px}
+summary{cursor:pointer;font-weight:650;color:#344c3b}
+.rule-list{margin:10px 0 0;padding-left:18px;color:#65736a;font-size:13px}
+.rule-list li{margin:5px 0}
+.control-row{padding:11px 12px;border-radius:9px;background:#f7f8f6;margin:8px 0;font-size:13px}
+.control-row strong{color:#385842}
+.segment{padding:13px;border-radius:10px;background:#f7f9f7;border:1px solid #e6ece7}
+.segment strong{display:block;font-size:18px;color:#2d4a37;letter-spacing:.08em}
+.segment span{font-size:12px;color:var(--muted)}
+.pill-row{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
+.pill{font-size:12px;border:1px solid #e1e8e1;border-radius:30px;padding:4px 9px;background:#f8faf8;color:#536258}
+footer{text-align:center;color:#89948c;font-size:12px;padding:20px}
+@media(max-width:850px){.wrap{grid-template-columns:minmax(0,1fr)}.wrap > *{min-width:0}.hero-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){header{padding:26px 18px}header h1{font-size:25px}.wrap{padding:0 12px;margin:16px auto}.panel{padding:17px}.hero-grid{grid-template-columns:1fr 1fr}.pair-list{grid-template-columns:1fr}.two-col{grid-template-columns:1fr}.tail-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.pair-card{grid-template-columns:62px 1fr}}
+@media print{body{background:#fff}.wrap{display:block;max-width:none;margin:0;padding:0}aside,.actions,header .version,footer{display:none!important}.panel{box-shadow:none;break-inside:avoid;border:1px solid #ddd}.results-empty{display:none}header{background:#fff;color:#222;padding:0 0 14px}header p,header small{color:#555}#results{display:block}}
+
+.report-section{position:relative}
+.report-head{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.report-no{width:34px;height:34px;flex:0 0 34px;border-radius:10px;background:#eaf1eb;color:#315843;display:grid;place-items:center;font-weight:750}
+.report-head h2{margin:0}
+.report-kicker{font-size:11px;letter-spacing:.12em;color:#829087}
+.report-copy{line-height:1.85}
+.report-table{width:100%;border-collapse:collapse;font-size:13px;min-width:600px}
+.report-table th,.report-table td{padding:9px 10px;border-bottom:1px solid #edf0ed;text-align:left;vertical-align:top;white-space:normal}
+.report-table th{background:#f5f7f4;color:#526359;font-weight:650}
+.table-scroll{overflow-x:auto;border:1px solid #e8ede8;border-radius:10px}
+.star-chip{display:inline-block;padding:3px 8px;border-radius:20px;background:#edf3ed;color:#42624b;font-size:11px}
+.star-chip.bad{background:#f6e9e4;color:#a65343}
+.star-chip.special{background:#f5efdf;color:#806b38}
+.bar-list{display:grid;gap:9px;margin:12px 0}
+.bar-row{display:grid;grid-template-columns:62px 1fr 26px;gap:9px;align-items:center;font-size:13px}
+.bar-track{height:10px;background:#edf1ed;border-radius:20px;overflow:hidden}
+.bar-fill{height:100%;background:#73967b;border-radius:20px}
+.bar-fill.bad{background:#c28a79}
+.bar-fill.zero{background:#c6cec7}
+.bar-row strong{text-align:right;color:#46564b}
+.year-grid,.recommend-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:12px 0}
+.year-card,.recommend-card{border:1px solid #e6ece6;background:#fafcfa;border-radius:10px;padding:12px}
+.year-card strong,.recommend-card strong{display:block;font-size:18px;color:#31533d}
+.year-card span,.recommend-card small{font-size:12px;color:#6f7d73}
+.recommend-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.recommend-card strong{font-size:23px;letter-spacing:.06em}
+.conclusion-list{padding-left:20px;margin:8px 0}
+.conclusion-list li{margin:7px 0;line-height:1.7}
+@media(max-width:520px){.year-grid{grid-template-columns:1fr 1fr}.recommend-grid{grid-template-columns:1fr 1fr}.report-table{min-width:540px}}
+@media print{.report-section{break-inside:avoid}}
+
+
+#results #goal{width:100%;max-width:100%;min-height:46px;padding:10px 12px;border:1px solid #cfd9d0;border-radius:10px;background:#fff;color:#25372b;font:inherit}
+#results #goal:focus{outline:2px solid #b7cbbb;outline-offset:1px}
+</style>
+</head>
+<body>
+<header>
+  <small>GUANDAO · NUMBER INSIGHT</small>
+  <h1>手机号数字能量综合分析器</h1>
+  <p>第10课三元命 × 第18课数字磁场 × 观道制衡与选号思路</p>
+  <span class="version">课程规则整合版 · 本地计算</span>
+</header>
+
+<main class="wrap">
+  <aside>
+    <div class="panel">
+      <h2>填写基本信息</h2>
+      <p class="muted">性别同时参与三元命计算与数字5转换；立春前出生按上一年计算。</p>
+      <form id="form">
+        <label class="field" for="year">出生年份</label>
+        <input id="year" type="number" min="1901" max="2099" value="" placeholder="例如 1994" required>
+        <label class="field">性别</label>
+        <div class="choices">
+          <label><input type="radio" name="sex" value="男"> 男</label>
+          <label><input type="radio" name="sex" value="女" checked> 女</label>
+        </div>
+        <label class="field">出生时间（以立春为界）</label>
+        <div class="choices">
+          <label><input type="radio" name="spring" value="前"> 立春前</label>
+          <label><input type="radio" name="spring" value="后" checked> 立春后</label>
+        </div>
+        <label class="field" for="phone">手机号</label>
+        <input id="phone" type="tel" inputmode="numeric" maxlength="11" value="" placeholder="请输入11位手机号" required>
+        <p class="muted" style="margin:6px 0 0">输入或粘贴完整11位号码后，右侧会自动刷新，无需再次点击生成。</p>
+        <div class="error" id="error" aria-live="polite"></div>
+        <button id="run" type="submit">生成完整综合论断</button>
+      </form>
+      <div class="actions">
+        <button class="secondary" type="button" id="copy">复制报告</button>
+        <button class="ghost" type="button" id="print">打印 / 保存PDF</button>
+      </div>
+      <p class="muted" style="margin-top:13px">信息仅在当前浏览器本地计算，不上传、不保存。</p>
+    </div>
+    <div class="note">
+      <strong>计算边界</strong><br>
+      802按截图示例识别为卡顿生气，其他含0组合待核实；数字5先按性别转换，再识别相邻磁场。未录入的组合会明确标为“待补充”，不会强行解释。
+    </div>
+    <div class="notice-blue" style="margin-top:14px">
+      <strong>课程依据</strong><br>
+      三元命速查表与数字磁场强弱表取自已整理的观道课程资料；制衡关系按已记录的课程口诀呈现。不同课程的数字体系不混用。
+    </div>
+  </aside>
+
+  <section id="results" aria-live="polite">
+    <div class="panel results-empty">
+      <div><strong>等待生成分析</strong>填写出生信息与手机号后，点击“生成完整综合论断”。</div>
+    </div>
+  </section>
+</main>
+
+<footer>观道 · 手机号数字能量综合分析器 / 民俗知识参考工具，不作为现实决策或结果保证</footer>
+
+<script src="../lesson18-page.js"></script>
+<script>
+"use strict";
+
+// 八星与四档强弱直接复用第十八课的规则数据，避免维护两套表。
+const STAR_DATA = L18strength.map(row => {
+  const course = L18data.find(item => item[0] === row[0]);
+  return {star:row[0], kind:["延年","天医","生气","伏位"].includes(row[0])?"good":"bad",
+    meaning:`${course[1]}；详细象义以第十八课笔记为准。`,
+    levels:Object.fromEntries(["最强","强","较弱","最弱"].map((level,i)=>[level,row[i+1].split(" ")]))};
+});
+
+const PAIR_DB = {};
+for (const row of STAR_DATA) {
+  for (const [level, pairs] of Object.entries(row.levels)) {
+    for (const pair of pairs) PAIR_DB[pair] = {star:row.star, kind:row.kind, level, meaning:row.meaning};
+  }
+}
+
+const BRANCH_HINTS = {
+  "17":"寅午戌","78":"巳酉丑","28":"亥卯未","81":"寅午戌",
+  "18":"寅午戌","89":"寅午戌","99":"亥卯未","98":"寅午戌"
+};
+
+const GUA = {
+  1:{name:"坎",symbol:"☵",element:"水",group:"东四命"},
+  2:{name:"坤",symbol:"☷",element:"土",group:"西四命"},
+  3:{name:"震",symbol:"☳",element:"木",group:"东四命"},
+  4:{name:"巽",symbol:"☴",element:"木",group:"东四命"},
+  6:{name:"乾",symbol:"☰",element:"金",group:"西四命"},
+  7:{name:"兑",symbol:"☱",element:"金",group:"西四命"},
+  8:{name:"艮",symbol:"☶",element:"土",group:"西四命"},
+  9:{name:"离",symbol:"☲",element:"火",group:"东四命"}
+};
+const EAST_DIGITS = ["1","3","4","9"];
+const WEST_DIGITS = ["2","6","7","8"];
+const CONTROL = {
+  "绝命":{controller:"天医",phrase:"天医欺绝命"},
+  "五鬼":{controller:"生气",phrase:"生气降五鬼"},
+  "六煞":{controller:"延年",phrase:"延年压六煞"},
+  "祸害":{controller:"伏位",phrase:"辅弼（伏位）克祸害"}
+};
+
+const $ = s => document.querySelector(s);
+let latest = null;
+let latestReport = "";
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, ch => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[ch]));
+}
+
+function getMingGua(year, sex, spring) {
+  const result=l18ming(year,sex === "男" ? "m" : "f",spring === "前" ? "before" : "after");
+  if (!result) throw new Error("请输入有效年份并选择出生时间。");
+  return {effectiveYear:result.y, number:result.n, ...GUA[result.n], groupDigits:[...result.digits]};
+}
+
+function convertPhone(phone, sex) {
+  const replacement = sex === "男" ? "2" : "8";
+  const converted = l18convert(phone, sex === "男" ? "m" : "f");
+  const changes = [];
+  [...phone].forEach((digit, i) => {
+    if (digit === "5") changes.push({position:i+1, from:"5", to:replacement});
+  });
+  return {converted, replacement, changes};
+}
+
+function scanPairs(converted) {
+  const pairs = [];
+  let i = 0;
+  while (i < converted.length - 1) {
+    // 已提供的课堂案例：802 = 卡顿生气。仅录入这一明确案例，不自行扩展其他0组合。
+    if (converted.slice(i, i + 3) === "802") {
+      pairs.push({index:i+1,pair:converted.slice(i, i + 3),status:"special",star:"生气",level:"卡顿型（课堂案例）",kind:"good",branch:"亥卯未",meaning:"0卡顿后接生气；按已提供的802案例取象。"});
+      i += 2;
+      continue;
+    }
+    const pair = converted.slice(i, i + 2);
+    if (pair.includes("0")) {
+      pairs.push({index:i+1,pair,status:"zero",star:null,level:"卡顿待核对",kind:"unknown",branch:null,meaning:"含0组合，暂不跨位判星。"});
+    } else if (PAIR_DB[pair]) {
+      const data = PAIR_DB[pair];
+      const branch = l18find(pair)?.[3] || null;
+      pairs.push({index:i+1,pair,status:"known",star:data.star,level:data.level,kind:data.kind,branch,meaning:data.meaning});
+    } else {
+      pairs.push({index:i+1,pair,status:"unknown",star:null,level:"未收录",kind:"unknown",branch:null,meaning:"当前课程表未录入该组合。"});
+    }
+    i++;
+  }
+  return pairs;
+}
+
+function countBy(items, key) {
+  return items.reduce((acc,item)=>{ if(item[key]) acc[item[key]]=(acc[item[key]]||0)+1; return acc; },{});
+}
+
+function getControls(pairs) {
+  const findings = [];
+  pairs.forEach((item,i)=>{
+    if (!item.star || !CONTROL[item.star]) return;
+    const rule = CONTROL[item.star];
+    const later = pairs.slice(i+1).find(p=>p.star===rule.controller);
+    findings.push({
+      source:item,
+      rule,
+      found:!!later,
+      later
+    });
+  });
+  return findings;
+}
+
+function segmentInfo(converted) {
+  return [
+    {name:"过去",value:converted.slice(0,3),hint:"前3位"},
+    {name:"现在",value:converted.slice(3,7),hint:"中4位"},
+    {name:"未来",value:converted.slice(7,11),hint:"后4位"}
+  ];
+}
+
+function summarize(a) {
+  const known = a.pairs.filter(p=>p.status==="known");
+  const good = known.filter(p=>p.kind==="good").length;
+  const bad = known.filter(p=>p.kind==="bad").length;
+  const zero = a.pairs.filter(p=>p.status==="zero").length;
+  const unknown = a.pairs.filter(p=>p.status==="unknown").length;
+  const starCounts = countBy(known,"star");
+  const maxCount = Math.max(0,...Object.values(starCounts));
+  const dominant = Object.keys(starCounts).filter(k=>starCounts[k]===maxCount);
+  const tail = a.pairs.filter(p=>p.index>=8);
+  const controls = getControls(a.pairs);
+  const matchedControls = controls.filter(x=>x.found);
+  const tailNames = tail.filter(p=>p.star).map(p=>`${p.pair}${p.star}（${p.level}）`);
+  const matchPercent = a.matchDen ? Math.round(a.matchCount/a.matchDen*100) : 0;
+  const lines = [];
+  lines.push(`本命为${a.ming.name}${a.ming.number}卦${a.ming.symbol}，五行属${a.ming.element}，归属${a.ming.group}；按命组数字方向，参考数字为${a.ming.groupDigits.join("、")}。`);
+  lines.push(`手机号按${a.sex}性规则转换数字5：${a.conversion.changes.length ? a.conversion.changes.map(x=>`第${x.position}位5转${x.to}`).join("、") : "号码中没有数字5，无需转换"}。转换后号码为${a.conversion.converted}。`);
+  lines.push(`本命命组数字匹配${a.matchCount}/${a.matchDen}（不计0），约${matchPercent}%；这是数字归组比例，不是吉凶评分。`);
+  lines.push(`10组相邻组合中，识别到${known.length}组八星磁场，其中吉星组合${good}组、凶星组合${bad}组；含0暂不判星${zero}组，尚未收录${unknown}组。`);
+  if (dominant.length) lines.push(`出现次数较多的磁场为${dominant.join("、")}，各出现${maxCount}次；请结合强弱等级与前后顺序看，不宜只按次数定吉凶。`);
+  if (tailNames.length) lines.push(`后四位重点组合为：${tailNames.join("；")}。`);
+  else lines.push("后四位尚未识别到已录入的八星组合，建议先核对数字转换及课程规则。");
+  if (matchedControls.length) {
+    lines.push(`号码后续可见对应制衡线索：${matchedControls.map(x=>`${x.source.star}后续出现${x.rule.controller}`).join("；")}。按课程口诀作参考，不代表凶星自动抵消。`);
+  } else {
+    lines.push("按已录入的制衡口诀，当前号码未识别到明确的后续对应磁场；这不等于号码无法调整，还需结合强弱与具体组合。");
+  }
+  if (a.zeroCount) lines.push(`号码含${a.zeroCount}个0；含0的相邻组合暂按“待补充”处理，不跨过0拼接。`);
+  if (a.unknownCount) lines.push(`另有${a.unknownCount}组相邻组合未出现在当前磁场表中，暂不作吉凶推断。`);
+  return lines;
+}
+
+function goalAdvice(goal) {
+  const advice = {
+    balanced:"综合平衡：不要单纯追求吉星数量。先看后四位的组合强弱，再检查同一磁场是否过度集中，并观察凶星后方是否出现对应调合磁场。",
+    communication:"沟通表达：按你此前确认的选号思路，可参考“较弱祸害＋伏位”的搭配方向；应优先检查祸害强弱及后续伏位，不建议直接堆叠强祸害。",
+    public:"公关人际：按你此前确认的选号思路，可参考“较弱六煞＋延年”的搭配方向；重点看六煞强弱、延年是否在后续出现，以及整体是否失衡。",
+    career:"事业与管理：课程记录中延年对应稳定、领导力，生气对应事业与催官；可先比较两类磁场的强弱与分布，避免单一磁场过旺。",
+    study:"学习与文昌：课程记录中生气对应文昌、学业与向上生长；可重点观察生气组合的强弱及其在号码中的位置。",
+    wealth:"财富与稳定：课程记录中天医的象义包括财富、健康、信仰，并强调“天医不催运”；可将天医作为观察方向，不把它直接等同于收益保证。",
+    family:"婚恋与家庭：课程记录中延年涉及家庭稳定、催婚催子等象义；建议结合延年强弱与整体磁场结构判断，不单独以某一组数字下结论。"
+  };
+  return advice[goal] || advice.balanced;
+}
+
+function makePairCard(p, tail=false) {
+  const cls = p.status==="known" ? p.kind : p.status;
+  let title = p.star || (p.status==="zero" ? "含0组合" : "待补充");
+  let level = p.level || (p.status==="zero" ? "暂不判星" : "未收录");
+  let branch = p.branch ? `应期参考：${p.branch}` : "应期：当前资料未收录";
+  let kindText = p.kind==="good" ? "吉星" : p.kind==="bad" ? "凶星" : "待核对";
+  return `<div class="pair-card ${cls}">
+    <div class="pair-code">${p.pair}<small style="display:block;font-size:10px;color:#7b877e">第${p.index}组${tail?" · 后四位":""}</small></div>
+    <div class="pair-meta"><strong>${escapeHtml(title)} <span class="tag ${p.kind==="bad"?"bad":p.status!=="known"?"neutral":""}">${escapeHtml(kindText)}</span></strong><small>${escapeHtml(level)}</small></div>
+    <div class="pair-foot">${escapeHtml(branch)}</div>
+  </div>`;
+}
+
+function renderStrengthTable() {
+  return STAR_DATA.map(row=>{
+    const cells = ["最强","强","较弱","最弱"].map(level=>`<td>${row.levels[level].join("、")}</td>`).join("");
+    return `<tr><th class="${row.kind==="good"?"star-good":"star-bad"}">${row.star}</th>${cells}</tr>`;
+  }).join("");
+}
+
+function renderStarSummary(pairs) {
+  const counts = countBy(pairs.filter(p=>p.status==="known"),"star");
+  return STAR_DATA.map(row=>{
+    const n=counts[row.star]||0;
+    return `<div class="mini-box"><span class="muted">${row.kind==="good"?"吉星":"凶星"}</span><strong>${row.star} · ${n}组</strong><span class="muted">${row.meaning}</span></div>`;
+  }).join("");
+}
+
+function renderControls(pairs) {
+  const findings=getControls(pairs);
+  if (!findings.length) return `<p class="muted">当前号码未识别到可检查的凶星组合。</p>`;
+  return findings.map(x=>{
+    const status=x.found
+      ? `后续第${x.later.index}组出现<strong>${x.rule.controller}</strong>（${x.later.pair}），可作为制衡/调合线索。`
+      : `后续组合中暂未识别到<strong>${x.rule.controller}</strong>。`;
+    return `<div class="control-row"><strong>${x.source.pair} ${x.source.star}</strong>：${x.rule.phrase}。${status}</div>`;
+  }).join("");
+}
+
+
+function reportSection(n,title,body) {
+  return `<div class="panel report-section"><div class="report-head"><div class="report-no">${String(n).padStart(2,"0")}</div><div><div class="report-kicker">GUANDAO · COMPREHENSIVE READING</div><h2>${escapeHtml(title)}</h2></div></div>${body}</div>`;
+}
+function renderReportTable(items) {
+  return `<div class="table-scroll"><table class="report-table"><thead><tr><th>数字组合</th><th>磁场</th><th>课堂取象</th><th>强弱</th></tr></thead><tbody>${items.map(p=>`
+    <tr><td><strong>${escapeHtml(p.pair)}</strong></td>
+    <td>${p.star?`<span class="star-chip ${p.kind==="bad"?"bad":p.status==="special"?"special":""}">${escapeHtml(p.status==="special"?"卡顿生气":p.star)}</span>`:"<span class='star-chip special'>卡顿／待补</span>"}</td>
+    <td>${escapeHtml(p.meaning||"待补充")}</td><td>${escapeHtml(p.level||"—")}</td></tr>`).join("")}</tbody></table></div>`;
+}
+function renderBars(counts) {
+  const max=Math.max(1,...STAR_DATA.map(s=>counts[s.star]||0));
+  return `<div class="bar-list">${STAR_DATA.map(s=>{
+    const n=counts[s.star]||0;
+    return `<div class="bar-row"><span>${s.star}</span><div class="bar-track"><div class="bar-fill ${s.kind==="bad"?"bad":n===0?"zero":""}" style="width:${n?Math.max(4,n/max*100):0}%"></div></div><strong>${n}</strong></div>`;
+  }).join("")}</div>`;
+}
+function renderAnalysis(a) {
+  const ming=a.ming, digits=a.conversion.converted;
+  const items=a.pairs;
+  const known=items.filter(p=>p.star);
+  const counts=countBy(known,"star");
+  const good=known.filter(p=>p.kind==="good").length;
+  const bad=known.filter(p=>p.kind==="bad").length;
+  const zero=items.filter(p=>p.status==="zero").length;
+  const unknown=items.filter(p=>p.status==="unknown").length;
+  const tail=digits.slice(-4);
+  const tailItems=scanPairs(tail);
+  const segments=[
+    {name:"过去",value:digits.slice(0,3),hint:"前三位"},
+    {name:"现在",value:digits.slice(3,7),hint:"中四位"},
+    {name:"将来",value:digits.slice(7,11),hint:"后四位"}
+  ].map(s=>({...s,items:scanPairs(s.value)}));
+  const tailNames=tailItems.map(p=>`${p.star||"待补"}${p.pair}`).join(" → ");
+  const runs=[];
+  for(let i=0;i<items.length;){
+    if(!items[i].star){i++;continue;}
+    let j=i+1; while(j<items.length&&items[j].star===items[i].star)j++;
+    if(j-i>1)runs.push({star:items[i].star,count:j-i,items:items.slice(i,j)});
+    i=j;
+  }
+  const controlRows=items.map((p,i)=>{
+    if(!p.star||!CONTROL[p.star])return "";
+    const next=items[i+1];
+    const found=!!next&&next.star===CONTROL[p.star].controller;
+    return `<li><strong>${p.pair}${p.star}</strong>：${CONTROL[p.star].phrase}。${found?`紧接${next.pair}${next.star}，可作为制衡线索，但不代表前一磁场完全消失。`:`后续未紧接${CONTROL[p.star].controller}，暂不认定形成直接制衡。`}</li>`;
+  }).join("");
+  const kinDigits=[...tail];
+  const kinLabels=["兄弟朋友","自己","子女","事业"];
+  const kinHtml=kinLabels.map((label,i)=>{
+    const d=kinDigits[i]||"—";
+    const meaning=d==="8"?"九天：格局、眼光、大局观":d==="9"?"空亡：自身定位或行动取象有空缺／不稳定":"单宫象义尚待课程资料补充";
+    return `<tr><td>${label}</td><td><strong>${d}</strong></td><td>${escapeHtml(meaning)}</td></tr>`;
+  }).join("");
+  const futureMap = Object.fromEntries([...new Set(L18data.map(row=>row[3]))].map(branch=>[branch,L18data.filter(row=>row[3]===branch).map(row=>row[0])]));
+  const verifiedStars = new Set(items.filter(p=>p.branch).map(p=>p.star));
+  const stems=["甲","乙","丙","丁","戊","己","庚","辛","壬","癸"];
+  const branches=["子","丑","寅","卯","辰","巳","午","未","申","酉","戌","亥"];
+  const futureYears=[];
+  const thisYear=new Date().getFullYear();
+  for(let y=thisYear+1;y<=thisYear+8;y++){
+    const branch=branches[((y-4)%12+12)%12];
+    const stem=stems[((y-4)%10+10)%10];
+    const stars=(futureMap[Object.keys(futureMap).find(k=>k.includes(branch))]||[]).filter(star=>verifiedStars.has(star));
+    if(stars.length)futureYears.push({year:y,gz:stem+branch,branch,stars});
+  }
+  const adviceMap={
+    personal:{title:"少言控祸害 · 天医增财 · 大延年收尾",lines:["减少祸害结党，尤其避免强祸害重复出现；若保留祸害，重点观察后面是否紧接伏位（辅弼）形成制衡线索。","财富方向优先研究天医。东四命可重点看49（较弱天医）与13（最强天医），再结合延年承接；天医属于课堂象义，不代表现实收益保证。","事业稳定方向保留延年，重点研究91／19（最强延年），让尾部形成大延年收尾。","五鬼不需要堆积，保留适量思维灵活的取象即可。"],tails:["491","9491"]},
+    balanced:{title:"综合平衡",lines:["先看后四位结构，再看磁场强弱、结党成势与前后衔接。","避免单一磁场过旺；不能只按吉星数量或同组比例定吉凶。"],tails:[]},
+    communication:{title:"沟通表达与控制祸害",lines:["祸害对应口才、表达、口舌；若目标是少言，优先减少祸害尤其是强祸害与重复祸害。","若保留祸害，按课堂口诀观察其后是否紧接伏位（辅弼）制衡。"],tails:[]},
+    public:{title:"公关与人际",lines:["六煞对应公关、交际、人际取象；按强弱表选择适合的强弱，再观察后续延年制衡。","不要只增加六煞数量，应结合命组、后四位与整体结构。"],tails:[]},
+    career:{title:"事业稳定与延年",lines:["延年对应稳定、责任、事业管理与领导力；91／19为最强，78／87为强，34／43较弱，26／62最弱。","可适当保留生气的团队、贵人与发展取象，再由延年承接稳定。"],tails:["91","491"]},
+    study:{title:"学习与文昌",lines:["生气对应团队、贵人与文昌、学习发展取象；重点观察生气强弱与位置。","28／82为最弱生气，不应只追求出现次数。"],tails:[]},
+    wealth:{title:"财富结构与天医",lines:["天医对应财富、技能、信仰等象义；课程强调“天医不催运”，不能把天医直接等同于必然进财。","天医组合包括13／31、68／86、49／94、27／72；需结合命组筛选，并观察延年承接。"],tails:["491","9491"]},
+    family:{title:"婚恋与家庭",lines:["延年有稳定、责任与家庭方面的课程取象；观察延年强弱及尾部是否稳定收尾。","六亲按本报告尾四位依次展示兄弟朋友、自己、子女、事业宫位取象；宫位映射以你提供的示例为当前规则。"],tails:[]}
+  };
+  const advice=adviceMap[a.goal]||adviceMap.personal;
+  const matchPct=a.matchDen?Math.round(a.matchCount/a.matchDen*100):0;
+  const missing=STAR_DATA.filter(s=>(counts[s.star]||0)===0).map(s=>s.star);
+  const present=STAR_DATA.filter(s=>(counts[s.star]||0)>0).map(s=>s.star);
+  const maxCount=Math.max(0,...Object.values(counts));
+  const dominant=Object.keys(counts).filter(k=>counts[k]===maxCount);
+  const fiveGhostWithHarm=items.some((p,i)=>p.star==="五鬼"&&items.slice(i+1).some(q=>q.star==="祸害"));
+  const endStar=tailItems.length?tailItems[tailItems.length-1].star:null;
+  const tailHarm=tailItems.filter(p=>p.star==="祸害").length;
+  const tailVolt=tailItems.filter(p=>p.star==="伏位").length;
+  const special802=items.some(p=>p.pair==="802");
+  const totalGroupCount=a.matchDen;
+  const report=[];
+
+  // 01
+  report.push(reportSection(1,"三元命与手机号匹配",`
+    <div class="gua-title"><div class="gua-symbol">${ming.symbol}</div><div><strong>${ming.name}${ming.number}命 · ${ming.group}</strong><span class="muted">五行属${ming.element}</span></div></div>
+    <p class="report-copy">按照第10课，${a.year}年${a.sex}性，${a.spring==="前"?"立春前，按上一年计算":"立春后，按本年计算"}，有效年份为${ming.effectiveYear}年，本命为${ming.name}${ming.number}命，属于${ming.group}。</p>
+    <p>选号方向：<strong>${ming.groupDigits.join("、")}</strong>。本号码转换后为${digits}，命组数字匹配<strong>${a.matchCount}/${totalGroupCount}</strong>（不计0），约${matchPct}%。</p>
+    <div class="insight">同组数字比例是命组数字出现比例，不是吉凶评分。${matchPct<50?"当前号码中混入较多异组数字，命组方向不够集中。":"当前号码有一定命组数字基础，仍需结合相邻磁场和强弱判断。"}东西四命数字交错的具体影响，按老师的磁场组合规则进一步判断，不单凭比例下结论。</div>
+  `));
+
+  // 02
+  report.push(reportSection(2,"完整磁场定性",`
+    <p class="muted">以下按转换后的号码逐段识别；802按截图案例暂作特殊识别；其他含0组合仍标记待核实，结论可能不完整。</p>
+    ${renderReportTable(items)}
+    <div class="insight">整体序列：<strong>${items.map(p=>p.star?`${p.pair}${p.star}`:`${p.pair}待核实`).join(" → ")}</strong>。${special802?"其中802按“卡顿生气”特殊组合处理。":""} ${dominant.length?`当前数量较多的磁场为${dominant.join("、")}。`:""}</div>
+  `));
+
+  // 03
+  report.push(reportSection(3,"后四位重点定性："+tail,`
+    <h1 style="font-size:30px;margin:0 0 10px;color:#294b37">${tail}</h1>
+    <div class="run-list">${tailItems.map(p=>`<span class="run-chip"><b>${p.pair}</b> ${p.star||"待补"} ${p.level||""}</span>`).join("")}</div>
+    <p><strong>后四位定性：</strong>${tailItems.map(p=>p.star||"待补").join(" → ")}</p>
+    <ol class="conclusion-list">
+      <li>祸害识别到${tailHarm}次。${tailHarm ? "按课堂取象，涉及表达、沟通与口舌。" : "当前未识别到祸害。"}</li>
+      <li>伏位出现${tailVolt}次，代表稳定、重复、积累；伏位属于辅弼磁场，可观察其对前一组祸害的制衡。</li>
+      <li>最终以<strong>${endStar||"待补"}</strong>收尾。${endStar==="延年"?"符合延年收尾方向。":endStar?"未以延年收尾。":"收尾规则尚待确认。"}伏位夹在祸害之间不代表祸害完全消失，仍需看最后一组磁场。</li>
+    </ol>
+    <div class="insight warn">后四位是号码重点观察区。本报告突出其结构，不把任何单组磁场直接等同于现实结果。</div>
+  `));
+
+  // 04
+  report.push(reportSection(4,"磁场强弱与结党成势",`
+    <p class="muted">根据号码中已识别的磁场数量绘制，不代表吉凶评分。</p>
+    ${renderBars(counts)}
+    <div class="table-scroll"><table class="report-table"><thead><tr><th>磁场</th><th>数量</th><th>出现强弱</th></tr></thead><tbody>
+      ${STAR_DATA.map(s=>{const own=items.filter(p=>p.star===s.star);const levels=["最强","强","较弱","最弱"].filter(l=>own.some(p=>p.level===l));return `<tr><td>${s.star}</td><td>${own.length}组</td><td>${levels.length?levels.map(l=>`${l}${own.filter(p=>p.level===l).length}组`).join("、"):"未出现"}</td></tr>`;}).join("")}
+    </tbody></table></div>
+    <div class="insight">${STAR_DATA.map(s=>`${s.star}${counts[s.star]||0}组`).join("；")}。${runs.length?`连续结党：${runs.map(r=>`${r.star}连续${r.count}组`).join("；")}。`:"未发现相邻重复同类磁场。"}同组数字比例${a.matchCount}/${totalGroupCount}不能直接解释成号码得分。</div>
+  `));
+
+  // 05
+  const careerLines=[];
+  if(counts["延年"])careerLines.push(`延年${counts["延年"]}组，代表责任、稳定、事业管理方面的取象。`);
+  if(counts["生气"])careerLines.push(`生气${counts["生气"]}组，代表团队、贵人、事业机会方面的取象。`);
+  if(counts["五鬼"])careerLines.push(`五鬼${counts["五鬼"]}组，代表思维活跃、聪明、变化；需避免连续过旺。`);
+  if(!careerLines.length)careerLines.push("当前事业相关磁场较少，需补充课程对应关系后再作细化。");
+  const wealthLine=counts["天医"]?`天医出现${counts["天医"]}组，可观察财富、技能、信仰方面的象意。`:"当前已识别组合中天医为0组；待确认组合可能影响结果。";
+  report.push(reportSection(5,"事业与财富分析",`
+    <h3>1. 事业</h3><ul class="conclusion-list">${careerLines.map(x=>`<li>${x}</li>`).join("")}</ul>
+    <p>事业结构应同时观察生气的发展机会与延年的稳定承接；若事业单宫取象为九天，还需兼看格局与执行落地，不宜只凭九天作单一结论。</p>
+    <h3>2. 财富</h3><div class="insight ${counts["天医"]?"":"warn"}">${wealthLine}不能直接把五鬼理解为赚钱，也不能把生气直接等同于财运。</div>
+    <p>按课堂象义可观察的逻辑链：<strong>思维能力（五鬼）→ 事业机会（生气）→ 财富转化（天医）→ 稳定经营（延年）</strong>。这是一种选号分析框架，不代表现实财富必然按此发生。</p>
+  `));
+
+  // 06
+  report.push(reportSection(6,"沟通、人际与六亲",`
+    <h3>1. 沟通与人际</h3>
+    <p>祸害${counts["祸害"]||0}组，按课堂取象偏向口才、表达、口舌；六煞${counts["六煞"]||0}组，偏向公关、交际、人际关系。${counts["祸害"]>1?"祸害重复出现，表达与口舌取象较突出。":""}</p>
+    <h3>2. 六亲宫位（按尾四位顺序取象）</h3>
+    <div class="table-scroll"><table class="report-table"><thead><tr><th>宫位</th><th>尾四位数字</th><th>单宫取象</th></tr></thead><tbody>${kinHtml}</tbody></table></div>
+    <p class="muted">本节沿用你提供的示例结构：尾四位依次对应兄弟朋友、自己、子女、事业；8取九天，9取空亡。其他数字的单宫象义尚未全部录入，不自行补造。</p>
+    <div class="insight warn">空亡仅为传统数字取象，不代表现实中的生育能力、子女数量、个人能力或人生结果。</div>
+  `));
+
+  // 07
+  report.push(reportSection(7,"磁场衔接与制衡",`
+    <h3>逐段衔接</h3>
+    <ol class="conclusion-list">${items.map((p,i)=>{const next=items[i+1];if(!next)return `<li>${p.pair}${p.star||"待核实"}为当前序列末段。</li>`;let text=`${p.pair}${p.star||"待核实"} → ${next.pair}${next.star||"待核实"}`;if(p.star==="五鬼"&&next.star==="祸害")text+="：五鬼在前接祸害，按你提供的课堂取象，需留意凶星衔接及身体健康方面的不利象意。";else if(p.star==="祸害"&&next.star==="伏位")text+="：辅弼（伏位）紧接祸害，可作为制衡线索，但不能认定祸害完全消失。";else if(p.star==="祸害"&&next.star==="延年")text+="：延年可体现责任与稳定，但不是本条口诀中直接制衡祸害的磁场。";else if(p.star==="五鬼"&&next.star==="生气")text+="：符合“生气降五鬼”的制衡观察方向。";else if(p.star==="六煞"&&next.star==="延年")text+="：符合“延年制六煞”的制衡观察方向。";else text+="：按前后组合关系观察，不将不同磁场简单视为相互抵消。";return `<li>${text}</li>`;}).join("")}</ol>
+    <h3>制衡口诀</h3>
+    <ul class="conclusion-list"><li>天医欺绝命</li><li>生气降五鬼</li><li>延年制六煞</li><li>辅弼（伏位）克祸害</li></ul>
+    ${fiveGhostWithHarm?`<div class="insight warn">本号码存在五鬼在前、后续出现祸害的结构。按你提供的课堂口径，五鬼加祸害需特别关注其组合象意；不将其描述为确定的健康结果。</div>`:""}
+  `));
+
+  // 08
+  report.push(reportSection(8,"缺失磁场分析",`
+    <div class="table-scroll"><table class="report-table"><thead><tr><th>缺失磁场</th><th>课堂取象</th><th>当前号码分析</th></tr></thead><tbody>
+      ${STAR_DATA.filter(s=>(counts[s.star]||0)===0).map(s=>`<tr><td>${s.star}</td><td>${s.meaning}</td><td>当前未识别到该磁场组合。</td></tr>`).join("")||"<tr><td colspan='3'>八星均有出现（以当前录入规则为准）。</td></tr>"}
+    </tbody></table></div>
+    <p>缺失磁场不等于现实生活中缺少对应能力或资源；含0等未确认的组合可能影响统计，不能据此断定磁场不存在。</p>
+  `));
+
+  // 09
+  report.push(reportSection(9,"过去、现在、将来",`
+    <div class="year-grid">${segments.map(s=>`<div class="year-card"><strong>${s.value}</strong><span>${s.name} · ${s.hint}</span><p>${s.items.map(p=>`${p.star||"卡顿/待补"}${p.pair}`).join(" → ")||"暂无组合"}</p></div>`).join("")}</div>
+    <p>过去：${segments[0].items.map(p=>p.star||"待补").join(" → ")||"待补"}。</p>
+    <p>现在：${segments[1].items.map(p=>p.star||"待补").join(" → ")||"待补"}。</p>
+    <p>将来：${segments[2].items.map(p=>p.star||"待补").join(" → ")||"待补"}。</p>
+    <p class="muted">按前三位、中四位、后四位进行分段取象；这是课程工具的观察框架，不是对现实人生经历的确定性描述。</p>
+  `));
+
+  // 10
+  report.push(reportSection(10,"重点应期",`
+    <div class="table-scroll"><table class="report-table"><thead><tr><th>磁场</th><th>应期地支</th><th>本号码是否出现</th></tr></thead><tbody>
+      ${Object.entries(futureMap).map(([branch,stars])=>stars.map(star=>`<tr><td>${star}</td><td>${branch}</td><td>${counts[star]?"出现"+counts[star]+"组":"未出现"}</td></tr>`).join("")).join("")}
+    </tbody></table></div>
+    <p>应期原则：先看年，再看月。按当前年份${thisYear}往后推算，号码中已出现的对应磁场可观察以下年份：</p>
+    <div class="year-grid">${futureYears.map(y=>`<div class="year-card"><strong>${y.gz}年</strong><span>${y.year} · ${y.branch}</span><p>${y.stars.join("、")}应期</p></div>`.replace("undefined","")).join("")||"<p>当前已录入应期表中，没有匹配到未来年份。</p>"}</div>
+    <p class="muted">地支应期仅按已提供的课堂对应表展示，不代表这些年份一定发生某件事情。</p>
+  `));
+
+  // 11
+  const goalOptions = [
+    ["personal","少言控祸害 + 天医增财 + 大延年收尾"],
+    ["balanced","综合平衡"],
+    ["communication","沟通表达与控制祸害"],
+    ["public","公关人际"],
+    ["career","事业稳定与延年"],
+    ["study","学习与文昌"],
+    ["wealth","财富结构与天医"],
+    ["family","婚恋与家庭"]
+  ];
+  report.push(reportSection(11,"号码优化建议",`
+    <div class="insight">
+      <label class="field" for="goal" style="display:block;margin:0 0 8px">选择新号码的优化方向</label>
+      <select id="goal" aria-label="选择新号码的优化方向">
+        ${goalOptions.map(([value,label])=>`<option value="${value}" ${a.goal===value?"selected":""}>${escapeHtml(label)}</option>`).join("")}
+      </select>
+      <p class="muted" style="margin:8px 0 0">此选项只调整本章的选号建议，不改变前面章节对当前手机号的分析结果。</p>
+    </div>
+    <p><strong>本次选号目标：</strong>${escapeHtml(advice.title)}</p>
+    <ul class="conclusion-list">${advice.lines.map(x=>`<li>${escapeHtml(x)}</li>`).join("")}</ul>
+    ${advice.tails.length && ming.group==="东四命"?`<h3>建议重点研究的尾号</h3><div class="recommend-grid">${advice.tails.map(t=>`<div class="recommend-card"><strong>${t}</strong><small>${t==="91"?"大延年":t==="491"?"天医＋大延年":"天医叠加＋大延年"}</small><p>${t==="91"?"91大延年":t==="491"?"49天医＋91大延年":"94、49天医＋91大延年"}</p></div>`).join("")}</div>`:""}
+    <div class="insight">${ming.group==="东四命"?"当前为东四命，示例尾号按东四命选号方向给出。":"当前不是东四命，示例中的491/9491不作为直接推荐，需要按本命命组重新筛选。"}最终还要逐组核对数字强弱、连续组合、0卡顿与尾部收尾。</div>
+  `));
+
+  // 12
+  const strengthText=present.length?present.join("、"):"当前无已识别磁场";
+  const riskText=[];
+  if((counts["祸害"]||0)>1)riskText.push(`祸害重复${counts["祸害"]}组，表达、口舌取象偏重`);
+  if((counts["五鬼"]||0)>1)riskText.push(`五鬼出现${counts["五鬼"]}组，需检查是否结党及后续衔接`);
+  if(!(counts["天医"]||0))riskText.push("当前未识别到天医；含0的未确认组合可能影响判断");
+  if(endStar && endStar!=="延年")riskText.push("后四位没有以延年收尾");
+  if(!riskText.length)riskText.push("需继续结合强弱和宫位规则核验");
+  report.push(reportSection(12,"最终综合结论",`
+    <h1 style="font-size:27px;color:#294b37;margin:0 0 10px">${digits}</h1>
+    <div class="insight"><strong>主要优势</strong><ul class="conclusion-list">${strengthText.split("、").map(x=>`<li>${x}</li>`).join("")}</ul></div>
+    <div class="insight warn"><strong>主要不足</strong><ul class="conclusion-list">${riskText.map(x=>`<li>${escapeHtml(x)}</li>`).join("")}</ul></div>
+    <p><strong>最终判断：</strong>${(counts["祸害"]||0)>1||!(counts["天医"]||0)||endStar!=="延年"?"按当前录入的观道规则，这个号码在祸害重复、天医配置或延年收尾方面仍有调整空间。":"按当前录入规则，号码结构相对均衡，但仍需结合实际需求复核。"}如果目标是少言、多财、稳定经营，优先调整后四位，研究天医与大延年的衔接，并控制祸害、五鬼重复出现。</p>
+    <p class="muted">以上是观道课程数字象义的学习分析，不构成科学预测，也不应作为医疗、投资、生育或其他重大现实决策的唯一依据。</p>
+  `));
+
+  $("#results").innerHTML=report.join("");
+  latestReport = $("#results").innerText;
+}
+
+function buildLongReport(a,items,segments,counts,advice,htmlSections) {
+  const lines=[
+    "观道·手机号数字能量综合论断",
+    `本次分析号码：${a.conversion.converted}`,
+    `出生年份：${a.year}年；性别：${a.sex}；${a.spring==="前"?"立春前":"立春后"}`,
+    `本命卦：${a.ming.name}${a.ming.number}${a.ming.symbol}；命组：${a.ming.group}；选号方向：${a.ming.groupDigits.join("、")}`,
+    `同组数字比例：${a.matchCount}/${a.matchDen}`,
+    "",
+    "一、完整磁场定性",
+    ...items.map(p=>`${p.pair}：${p.star||"待补"}；${p.level||""}；${p.meaning||""}`),
+    "",
+    "二、后四位重点定性",
+    `后四位：${a.conversion.converted.slice(-4)}`,
+    ...scanPairs(a.conversion.converted.slice(-4)).map(p=>`${p.pair}：${p.star||"待补"}`),
+    "",
+    "三、磁场数量",
+    ...STAR_DATA.map(s=>`${s.star}：${counts[s.star]||0}组`),
+    "",
+    "四、过去、现在、将来",
+    ...segments.map(s=>`${s.name} ${s.value}：${s.items.map(p=>p.star||"待补").join(" → ")}`),
+    "",
+    "五、选号优化建议",
+    advice.title,
+    ...advice.lines.map(x=>"- "+x),
+    "",
+    "六、规则说明",
+    "数字5按性别转换；含0组合仅对已提供的802案例作特殊识别，其余含0组合待补充；应期按当前录入的地支对应表。",
+    "说明：传统数字象义参考，不构成现实结果保证。"
+  ];
+  return lines.join("\n");
+}
+
+function buildReport(a) {
+  return latestReport || `观道·手机号数字能量综合论断\n${a.conversion.converted}`;
+}
+
+function analyze(event) {
+  if (event) event.preventDefault();
+  latestReport = "";
+  const phone=$("#phone").value.trim();
+  const year=Number($("#year").value);
+  const sex=document.querySelector('[name="sex"]:checked')?.value;
+  const spring=document.querySelector('[name="spring"]:checked')?.value;
+  const goal=$("#goal")?.value || latest?.goal || "personal";
+  if (!/^\d{11}$/.test(phone)) {
+    $("#error").textContent="请输入完整的11位数字手机号。";
+    return;
+  }
+  if (!Number.isInteger(year) || year<1901 || year>2099) {
+    $("#error").textContent="出生年份请输入1901—2099之间的整数。";
+    return;
+  }
+  try {
+    const ming=getMingGua(year,sex,spring);
+    const conversion=convertPhone(phone,sex);
+    const pairs=scanPairs(conversion.converted);
+    const matchDigits=[...conversion.converted].filter(d=>d!=="0");
+    const matchCount=matchDigits.filter(d=>ming.groupDigits.includes(d)).length;
+    const a={
+      year,sex,spring,goal,phone,ming,conversion,pairs,
+      matchCount,matchDen:matchDigits.length,
+      zeroCount:[...conversion.converted].filter(d=>d==="0").length,
+      unknownCount:pairs.filter(p=>p.status==="unknown").length
+    };
+    latest=a;
+    $("#error").textContent="";
+    renderAnalysis(a);
+  } catch(err) {
+    $("#error").textContent=err.message || "分析失败，请检查输入。";
+  }
+}
+
+$("#form").addEventListener("submit",analyze);
+
+// 实时联动：号码满11位即重算；其他基础条件变化时也同步重算。
+function refreshWhenReady() {
+  const phone = $("#phone").value.trim();
+  if (/^\d{11}$/.test(phone)) {
+    analyze();
+  } else {
+    // 输入未完成时不覆盖上一份有效结果，但禁止复制旧报告冒充最新结果。
+    latestReport = "";
+    $("#error").textContent = phone.length ? "手机号输入中：补齐11位后将自动更新分析。" : "请输入11位手机号。";
+  }
+}
+
+$("#phone").addEventListener("input", refreshWhenReady);
+$("#year").addEventListener("input", refreshWhenReady);
+document.querySelectorAll('[name="sex"], [name="spring"]').forEach(el => {
+  el.addEventListener("change", refreshWhenReady);
+});
+$("#results").addEventListener("change",event=>{
+  if(event.target && event.target.id==="goal" && latest){
+    latest.goal=event.target.value;
+    renderAnalysis(latest);
+  }
+});
+$("#copy").addEventListener("click",async()=>{
+  if(!latestReport){analyze();if(!latestReport)return;}
+  try {
+    await navigator.clipboard.writeText(latestReport);
+    $("#copy").textContent="已复制";
+    setTimeout(()=>$("#copy").textContent="复制报告",1400);
+  } catch(e) {
+    const ta=document.createElement("textarea");
+    ta.value=latestReport;document.body.appendChild(ta);ta.select();
+    document.execCommand("copy");ta.remove();
+    $("#copy").textContent="已复制";
+    setTimeout(()=>$("#copy").textContent="复制报告",1400);
+  }
+});
+$("#print").addEventListener("click",()=>{ if (!latestReport) { analyze(); if (!latestReport) return; } window.print(); });
+if ($("#phone").value) analyze();
+</script>
+</body>
+</html>
+

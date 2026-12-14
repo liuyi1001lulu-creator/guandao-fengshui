@@ -374,6 +374,22 @@ function fiveGhostCombination(pairs) {
   return out;
 }
 
+function cleanMeaning(value) {
+  return String(value||"").replace(/[。；]+$/,"");
+}
+
+function describeGoodStarRelation(item,previous) {
+  const target={"天医":"绝命","生气":"五鬼","延年":"六煞","伏位":"祸害"}[item.star];
+  if(!target) return "";
+  if(previous&&previous.star===target){
+    const a=strengthRank(previous.level),b=strengthRank(item.level),delta=b-a;
+    const compare=a&&b?(delta===0?"两组同档":delta>0?"制衡方高"+delta+"档":"制衡方低"+Math.abs(delta)+"档"):"强弱待核";
+    return "本组紧接前组"+previous.pair+previous.star+"，对应“"+item.star+"制衡"+target+"”的口诀关系已出现；强弱对照："+(previous.level||"待核")+" → "+(item.level||"待核")+"，"+compare+"。只记为制衡线索，不作完全抵消。";
+  }
+  const previousLabel=previous?previous.pair+previous.star+"（"+(previous.level||"强弱待核")+"）":"序列前无上一组";
+  return "本组虽是"+target+"的对应制衡星，但前一组为"+previousLabel+"，不是"+target+"，因此不能视为对前一组的直接制衡。";
+}
+
 function segmentInfo(converted) {
   return [
     {name:"过去",value:converted.slice(0,3),hint:"前3位"},
@@ -660,10 +676,12 @@ function renderAnalysis(a) {
   const sequenceHtml=items.map((p,i)=>{
     const next=items[i+1];
     const sourceLabel=escapeHtml(p.pair+" "+(p.star||"待补")+"（"+(p.level||"强弱待核")+"）");
-    if(!next)return "<li><strong>"+sourceLabel+"</strong>："+escapeHtml(p.meaning||"本课未提供该组合的细分象义。")+"；为当前序列末组，没有后续组合可承接。</li>";
+    if(!next){const prev=items[i-1]||null;const relation=p.kind==="good"?describeGoodStarRelation(p,prev):"";return "<li><strong>"+sourceLabel+"</strong>："+escapeHtml(cleanMeaning(p.meaning)||"本课未提供该组合的细分象义。")+"；"+escapeHtml(relation||"为当前序列末组，没有后续组合可承接。")+"</li>";}
     const nextLabel=escapeHtml(next.pair+" "+(next.star||"待补")+"（"+(next.level||"强弱待核")+"）");
     const audit=controlByIndex.get(p.index);
-    let detail=(p.meaning?p.meaning+"；":"")+(audit?describeControlAudit(audit):"本组不属于四条直接制衡口诀；仍需结合两组各自象义与强弱观察。");
+    const previous=items[i-1]||null;
+    let relation=audit?describeControlAudit(audit):(p.kind==="good"?describeGoodStarRelation(p,previous):"本组不属于四条直接制衡口诀；仍需结合两组各自象义与强弱观察。");
+    let detail=(cleanMeaning(p.meaning)?cleanMeaning(p.meaning)+"；":"")+relation;
     if(p.star==="五鬼"&&["六煞","绝命","祸害"].includes(next.star)){
       const pattern=fiveGhostRows.find(x=>x.source.index===p.index&&x.target.index===next.index);
       if(pattern)detail+=" 另按本课“五鬼在前”的组合取象："+pattern.meaning+"。";
@@ -715,7 +733,9 @@ function renderAnalysis(a) {
     const phaseLines=segment.items.map(p=>{
       const globalIndex=segment.offset+p.index;
       const audit=controlByIndex.get(globalIndex);
-      const detail=(p.meaning?p.meaning+"；":"")+(audit?describeControlAudit(audit):"");
+      const previous=globalIndex>1?items[globalIndex-2]:null;
+      const relation=audit?describeControlAudit(audit):(p.kind==="good"?describeGoodStarRelation(p,previous):"");
+      const detail=(cleanMeaning(p.meaning)?cleanMeaning(p.meaning)+"；":"")+relation;
       return "<li><strong>"+escapeHtml(p.pair+" "+(p.star||"待补")+"（"+(p.level||"强弱待核")+"）")+"</strong>："+escapeHtml(detail||"本课未提供该组合的细分象义。")+"</li>";
     }).join("");
     const headline=known.length
@@ -726,8 +746,10 @@ function renderAnalysis(a) {
   }).join("");
   const bridges=[{name:"过去 → 现在",item:items[2]},{name:"现在 → 将来",item:items[6]}].filter(x=>x.item);
   const bridgeHtml=bridges.map(x=>{
-    const meaning=(x.item.meaning||"待补充").replace(/[。；]+$/,"");
-    return "<li><strong>"+escapeHtml(x.name+"："+x.item.pair+" "+(x.item.star||"待补")+"（"+(x.item.level||"强弱待核")+"）")+"</strong>：这是跨越分段边界的组合，单独列出，不混入过去、现在或将来段内统计。象义："+escapeHtml(meaning)+"。</li>";
+    const meaning=cleanMeaning(x.item.meaning||"待补充");
+    const audit=controlByIndex.get(x.item.index);
+    const relation=audit?describeControlAudit(audit):"";
+    return "<li><strong>"+escapeHtml(x.name+"："+x.item.pair+" "+(x.item.star||"待补")+"（"+(x.item.level||"强弱待核")+"）")+"</strong>：这是跨越分段边界的组合，单独列出，不混入过去、现在或将来段内统计。象义："+escapeHtml(meaning)+"。"+escapeHtml(relation)+"</li>";
   }).join("");
   const section9Html=[
     "<div class='year-grid'>"+phaseCards+"</div>",

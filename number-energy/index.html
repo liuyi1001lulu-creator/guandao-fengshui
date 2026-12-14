@@ -586,16 +586,42 @@ function renderAnalysis(a) {
   const controlRows=getControls(items);
   const controlByIndex=new Map(controlRows.map(row=>[row.source.index,row]));
   const fiveGhostRows=fiveGhostCombination(items);
+  // 六亲方法一：按课堂示例“182｜1986｜5608”推定，取转换后号码末8位，拆成四组两位。
+  // 原听记另有“看后六位”的表述，与四组共8位的示例不一致；页面按示例口径动态计算并明确标注。
+  const kinParentLabels=["父亲","母亲","自己","伴侣"];
+  const kinParentRaw=a.phone.slice(-8);
+  const kinParentConverted=digits.slice(-8);
+  const kinParentHtml=kinParentLabels.map((label,i)=>{
+    const rawPair=kinParentRaw.slice(i*2,i*2+2)||"—";
+    const pair=kinParentConverted.slice(i*2,i*2+2)||"—";
+    const found=scanPairs(pair)[0];
+    const starLabel=found?.status==="known"?`${found.star}（${found.level}）`:found?.status==="special"?`卡顿型${found.star}`:pair.includes("0")?"含0卡顿组合":"待核对组合";
+    let meaning="";
+    if(found?.status==="known"){
+      const star=STAR_DATA.find(row=>row.star===found.star);
+      meaning=[found.meaning,star?.meaning].filter(Boolean).join("；");
+    }else if(pair.includes("0")){
+      const singles=[...pair].map(d=>{
+        const one=L18single.find(row=>row[0]===d);
+        return one?`${d}：${one[1]}（${one[2]}）`:`${d}：单宫象义待补`;
+      });
+      meaning="含0组合按卡顿单独观察，不套用普通八星强弱档；"+singles.join("；");
+    }else{
+      meaning="当前课程表未收录该组合，暂不作磁场断语。";
+    }
+    return `<tr><td>${label}</td><td>${rawPair}</td><td><strong>${pair}</strong></td><td>${escapeHtml(starLabel)}</td><td>${escapeHtml(meaning)}</td></tr>`;
+  }).join("");
+  // 六亲方法二：尾四位逐位对应兄弟朋友、自己、子女、事业；同样使用性别转换后的号码。
+  const kinRawDigits=[...a.phone.slice(-4)];
   const kinDigits=[...tail];
   const kinLabels=["兄弟朋友","自己","子女","事业"];
   const kinHtml=kinLabels.map((label,i)=>{
+    const raw=kinRawDigits[i]||"—";
     const d=kinDigits[i]||"—";
     const single=L18single.find(item=>item[0]===d);
     const meaning=single?`${single[1]}：${single[2]}`:"单宫象义尚待课程资料补充";
-    return `<tr><td>${label}</td><td><strong>${d}</strong></td><td>${escapeHtml(meaning)}</td></tr>`;
+    return `<tr><td>${label}</td><td>${raw}</td><td><strong>${d}</strong></td><td>${escapeHtml(meaning)}</td></tr>`;
   }).join("");
-  const kinParentRows=[["父亲","19"],["母亲","86"],["自己","56"],["伴侣","08"]];
-  const kinParentHtml=kinParentRows.map(row=>`<tr><td>${row[0]}</td><td><strong>${row[1]}</strong></td><td>第十八课方法一的课堂记录组合</td></tr>`).join("");
   const futureMap = Object.fromEntries([...new Set(L18data.map(row=>row[3]))].map(branch=>[branch,L18data.filter(row=>row[3]===branch).map(row=>row[0])]));
   const verifiedStars = new Set(items.filter(p=>p.branch).map(p=>p.star));
   const stems=["甲","乙","丙","丁","戊","己","庚","辛","壬","癸"];
@@ -741,16 +767,16 @@ function renderAnalysis(a) {
   report.push(reportSection(6,"沟通、人际与六亲",`
     <h3>1. 沟通与人际</h3>
     <p>祸害${counts["祸害"]||0}组，按课堂取象偏向口才、表达、口舌；六煞${counts["六煞"]||0}组，偏向公关、交际、人际关系。${counts["祸害"]>1?"祸害重复出现，表达与口舌取象较突出。":""}</p>
-    <h3>2. 六亲取象：第十八课记录的两种方法</h3>
-    <h4>方法一：父亲、母亲、自己、伴侣</h4>
-    <div class="table-scroll"><table class="report-table"><thead><tr><th>六亲</th><th>课堂记录组合</th><th>说明</th></tr></thead><tbody>${kinParentHtml}</tbody></table></div>
-    <p class="muted">讲义记录：父亲19、母亲86、自己56、伴侣08。原听记同时写“看后六位”，但示例列出四组两位数字，共8位，截取范围存在矛盾。因此这里先完整保留课堂对照，不把19／86／56／08冒充为当前手机号实际提取值；待确认取位范围后再启用自动计算。</p>
-    <h4>方法二：尾四位四宫</h4>
-    <p class="muted">尾四位从左至右依次对应兄弟朋友、自己、子女、事业；每一位再按第十八课奇门八神表取单宫象义。</p>
-    <div class="table-scroll"><table class="report-table"><thead><tr><th>宫位</th><th>尾四位数字</th><th>单宫取象</th></tr></thead><tbody>${kinHtml}</tbody></table></div>
-    <h3>3. 单宫数字：奇门八神取象</h3>
+    <h3>2. 六亲方法一：末八位四组两位，自动分析</h3>
+    <p class="muted">按课堂示例“182｜1986｜5608”还原：取手机号末八位，依次拆为父亲、母亲、自己、伴侣四组。数字5先按性别转换，再识别磁场与强弱；表中同时保留原始组合和转换后组合。</p>
+    <div class="table-scroll"><table class="report-table"><thead><tr><th>六亲</th><th>原始组合</th><th>转换后组合</th><th>磁场／状态</th><th>自动论断</th></tr></thead><tbody>${kinParentHtml}</tbody></table></div>
+    <div class="insight">当前号码末八位：<strong>${a.phone.slice(-8)}</strong>；按${a.sex}性规则转换后：<strong>${digits.slice(-8)}</strong>。四组按顺序对应父亲、母亲、自己、伴侣。</div>
+    <h3>3. 六亲方法二：尾四位四宫，自动分析</h3>
+    <p class="muted">尾四位从左至右依次对应兄弟朋友、自己、子女、事业；每一位按第十八课奇门八神表取单宫象义。</p>
+    <div class="table-scroll"><table class="report-table"><thead><tr><th>宫位</th><th>原始尾号位</th><th>转换后数字</th><th>单宫取象</th></tr></thead><tbody>${kinHtml}</tbody></table></div>
+    <h3>4. 单宫数字：奇门八神取象</h3>
     <div class="table-scroll"><table class="report-table"><thead><tr><th>数字</th><th>八神</th><th>第十八课象义</th></tr></thead><tbody>${singleMeaningHtml}</tbody></table></div>
-    <p class="muted">两种六亲方法分开呈现：方法一为双数字组合取象；方法二为尾四位单宫取象，不能混成同一套映射。9在单宫取空亡，双宫仍正常参与磁场组合；单宫象义与双宫磁场分开判断，不混用。</p>
+    <p class="muted">两种六亲方法分开计算：方法一分析末八位四组双数字磁场；方法二分析末四位四个单宫数字。原听记中“看后六位”与课堂示例四组共8位存在冲突，本页面暂按示例结构计算，待取得原课件后再校准。9在单宫取空亡，双宫仍正常参与磁场组合；单宫象义与双宫磁场分开判断。</p>
     <div class="insight warn">空亡仅为传统数字取象，不代表现实中的生育能力、子女数量、个人能力或人生结果。</div>
   `));
   // 07

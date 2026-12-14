@@ -614,6 +614,15 @@ function renderAnalysis(a) {
   const tailHarm=tailItems.filter(p=>p.star==="祸害").length;
   const tailVolt=tailItems.filter(p=>p.star==="伏位").length;
   const specialZeroCases=items.filter(p=>p.status==="special");
+  const courseSelectionNotes=[];
+  if(a.sex==="女"){
+    courseSelectionNotes.push(digits.endsWith("19")?"当前号码以19结尾；按第十八课女性选号提示，不建议女性以19收尾。":"女性选号课堂提示：不宜19结尾；可参考14／41生气结尾，讲义另提到婚后可考虑34延年。");
+  }
+  if(endStar==="天医")courseSelectionNotes.push("当前尾部以天医收尾；第十八课提示男女均不宜单独以天医结尾，取付出过多、情感失衡之象。");
+  if(tailItems.some(p=>p.star==="伏位"))courseSelectionNotes.push("尾部出现伏位；课堂认为伏位适合年龄较大、需要稳定守成的人，重在长期积累，不宜只因它属于吉星就反复堆叠。");
+  courseSelectionNotes.push("课堂选号倾向全吉或八至九个吉星组合，但仍须逐组核对强弱、前后顺序和对应制衡，不能只按吉星数量评分。");
+  courseSelectionNotes.push("老师提到，已经使用超过十年的手机号不必轻易更换；这属于课堂经验提示，不是硬性规则。");
+  const singleMeaningHtml=L18single.map(row=>"<tr><td><strong>"+escapeHtml(row[0])+"</strong></td><td>"+escapeHtml(row[1])+"</td><td>"+escapeHtml(row[2])+"</td></tr>").join("");
   const totalGroupCount=a.matchDen;
   const report=[];
 
@@ -642,7 +651,7 @@ function renderAnalysis(a) {
       <li>伏位出现${tailVolt}次。${tailVolt ? "伏位取伏吟、双倍叠加、庇佑之象；若紧接祸害，可作为辅弼制衡线索。" : "当前后四位没有识别到伏位，不能按“辅弼克祸害”认定祸害已被制衡。"}</li>
       <li>最终以<strong>${endStar||"待补"}</strong>收尾。${endStar==="延年"?"符合延年收尾方向。":endStar?"未以延年收尾。":"收尾规则尚待确认。"}伏位夹在祸害之间不代表祸害完全消失，仍需看最后一组磁场。</li>
     </ol>
-    <div class="insight warn">后四位是号码重点观察区。本报告突出其结构，不把任何单组磁场直接等同于现实结果。</div>
+    <div class="insight warn">第十八课将后四位作为重点观察区，约占整体论断的50%；先以后四位定性，再看全号结党成势。本报告突出其结构，不把任何单组磁场直接等同于现实结果。</div>
   `));
 
   // 04
@@ -675,7 +684,9 @@ function renderAnalysis(a) {
     <p>祸害${counts["祸害"]||0}组，按课堂取象偏向口才、表达、口舌；六煞${counts["六煞"]||0}组，偏向公关、交际、人际关系。${counts["祸害"]>1?"祸害重复出现，表达与口舌取象较突出。":""}</p>
     <h3>2. 六亲宫位（按尾四位顺序取象）</h3>
     <div class="table-scroll"><table class="report-table"><thead><tr><th>宫位</th><th>尾四位数字</th><th>单宫取象</th></tr></thead><tbody>${kinHtml}</tbody></table></div>
-    <p class="muted">本节沿用第十八课示例结构：尾四位依次对应兄弟朋友、自己、子女、事业；单宫数字按第十八课奇门八神表显示。单宫象义与双宫磁场分开判断，不混用。</p>
+    <h3>3. 单宫数字：奇门八神取象</h3>
+    <div class="table-scroll"><table class="report-table"><thead><tr><th>数字</th><th>八神</th><th>第十八课象义</th></tr></thead><tbody>${singleMeaningHtml}</tbody></table></div>
+    <p class="muted">本节沿用第十八课方法二：尾四位依次对应兄弟朋友、自己、子女、事业。讲义另记方法一：父亲19、母亲86、自己56、伴侣08，但“看后六位”与示例取位存在矛盾，暂不自动计算。9在单宫取空亡，双宫仍正常参与磁场组合；单宫象义与双宫磁场分开判断，不混用。</p>
     <div class="insight warn">空亡仅为传统数字取象，不代表现实中的生育能力、子女数量、个人能力或人生结果。</div>
   `));
 
@@ -797,6 +808,8 @@ function renderAnalysis(a) {
     </div>
     <p><strong>本次选号目标：</strong>${escapeHtml(advice.title)}</p>
     <ul class="conclusion-list">${advice.lines.map(x=>`<li>${escapeHtml(x)}</li>`).join("")}</ul>
+    <h3>第十八课选号规则提醒</h3>
+    <ul class="conclusion-list">${courseSelectionNotes.map(x=>`<li>${escapeHtml(x)}</li>`).join("")}</ul>
     ${renderTailRecommendations(advice.tails,ming)}
     <div class="insight">当前为${ming.group}，候选尾号按对应命组及已录入的磁场强弱表组合，仅供筛选参考。最终仍需逐组核对数字强弱、连续组合、0卡顿、凶星制衡与尾部收尾。</div>
   `));

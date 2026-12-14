@@ -190,16 +190,56 @@ footer{text-align:center;color:#89948c;font-size:12px;padding:20px}
 
 <footer>观道 · 手机号数字能量综合分析器 / 民俗知识参考工具，不作为现实决策或结果保证</footer>
 
-<script src="../lesson18-page.js?v=20261214-number-energy"></script>
+<script src="../lesson18-page.js?v=20261214-full-reading"></script>
 <script>
 "use strict";
 
 // 八星与四档强弱直接复用第十八课的规则数据，避免维护两套表。
+const STAR_MEANINGS = {
+  "生气":{
+    meaning:"阳木。生生不息、不断流动、向上生长；课堂取象包括催官、文昌、学业、事业，以及团队、贵人、领导帮扶和发展机会。",
+    absence:"本课明确记录：缺生气，取团队、贵人、领导帮扶、事业发展契机不足之象。"
+  },
+  "天医":{
+    meaning:"阳土。稳定、平衡、中正；课堂象义包括财富、健康、信仰、技能，并强调“天医不催运”。天医结尾另有付出过多、易受骗的课堂取象。",
+    absence:"本课明确记录：缺天医，取财富、信仰、技能、健康方面的象意不足。"
+  },
+  "延年":{
+    meaning:"阳金。合十为美、极致稳定、领导力、全才、内外双吉、气场大；可取责任、事业管理、核心地位，课堂提及催官、催婚、催子。",
+    absence:"本课没有单独给出“缺延年”的断语；这里只说明号码未识别到延年组合，不推断现实中缺少责任感或领导力。"
+  },
+  "伏位":{
+    meaning:"阴木。伏吟、双倍叠加、庇佑；周期长、见效慢、阻力较大。",
+    absence:"本课没有单独给出“缺伏位”的断语。按伏位本身的课堂象义，只能说明号码中未识别到伏吟、双倍叠加、庇佑类组合，不推断现实中缺少稳定性。"
+  },
+  "六煞":{
+    meaning:"阴水。课堂选号中用于公关、交际、人际关系取象；流年取花钱较多。对应制衡口诀为“延年制六煞”。",
+    absence:"本课没有单独给出“缺六煞”的断语；这里只说明号码未识别到六煞组合，不推断现实中缺少人际能力。"
+  },
+  "祸害":{
+    meaning:"阴土。口才、表达、口舌；流年取口舌及健康方面的不利象意。对应制衡口诀为“辅弼（伏位）克祸害”。",
+    absence:"本课没有单独给出“缺祸害”的断语；这里只说明号码未识别到祸害组合，不推断现实中缺少表达能力。"
+  },
+  "五鬼":{
+    meaning:"阴火。课堂案例取脑子灵活、点子多、聪明才智之象；五鬼在前可能增强后续凶星的取象，需检查其后是否有生气制衡及是否接续其他凶星。",
+    absence:"本课没有单独给出“缺五鬼”的断语；这里只说明号码未识别到五鬼组合，不推断现实中缺少灵活性或创造力。"
+  },
+  "绝命":{
+    meaning:"阴金。本课主要在组合与应期中展开：天医欺绝命；五鬼在前接绝命，取小人、冲突、损失之象；应期对应巳酉丑。讲义未给出单独完整象义。",
+    absence:"本课没有单独给出“缺绝命”的断语；这里只说明号码未识别到绝命组合，不推断现实中缺少行动力或资源。"
+  }
+};
 const STAR_DATA = L18strength.map(row => {
   const course = L18data.find(item => item[0] === row[0]);
-  return {star:row[0], kind:["延年","天医","生气","伏位"].includes(row[0])?"good":"bad",
-    meaning:`${course[1]}；详细象义以第十八课笔记为准。`,
-    levels:Object.fromEntries(["最强","强","较弱","最弱"].map((level,i)=>[level,row[i+1].split(" ")]))};
+  const detail = STAR_MEANINGS[row[0]] || {meaning:course ? course[1] : "本课象义待补充",absence:"本课未单独给出缺失该磁场的断语。"};
+  return {
+    star:row[0],
+    kind:["延年","天医","生气","伏位"].includes(row[0])?"good":"bad",
+    element:course ? course[1] : "",
+    meaning:detail.meaning,
+    absence:detail.absence,
+    levels:Object.fromEntries(["最强","强","较弱","最弱"].map((level,i)=>[level,row[i+1].split(" ")]))
+  };
 });
 
 const PAIR_DB = {};
@@ -229,7 +269,7 @@ const WEST_DIGITS = ["2","6","7","8"];
 const CONTROL = {
   "绝命":{controller:"天医",phrase:"天医欺绝命"},
   "五鬼":{controller:"生气",phrase:"生气降五鬼"},
-  "六煞":{controller:"延年",phrase:"延年压六煞"},
+  "六煞":{controller:"延年",phrase:"延年制六煞"},
   "祸害":{controller:"伏位",phrase:"辅弼（伏位）克祸害"}
 };
 
@@ -288,20 +328,50 @@ function countBy(items, key) {
   return items.reduce((acc,item)=>{ if(item[key]) acc[item[key]]=(acc[item[key]]||0)+1; return acc; },{});
 }
 
+function strengthRank(level) {
+  return {"最强":4,"强":3,"较弱":2,"最弱":1}[level]||0;
+}
+
 function getControls(pairs) {
-  const findings = [];
-  pairs.forEach((item,i)=>{
-    if (!item.star || !CONTROL[item.star]) return;
-    const rule = CONTROL[item.star];
-    const later = pairs.slice(i+1).find(p=>p.star===rule.controller);
-    findings.push({
-      source:item,
-      rule,
-      found:!!later,
-      later
-    });
+  const findings=[];
+  pairs.forEach((source,i)=>{
+    if(!source.star||!CONTROL[source.star]) return;
+    const rule=CONTROL[source.star];
+    const next=pairs[i+1]||null;
+    const laterIndex=pairs.findIndex((p,j)=>j>i+1&&p.star===rule.controller);
+    const later=laterIndex>=0?pairs[laterIndex]:null;
+    const immediate=!!next&&next.star===rule.controller;
+    const sourceRank=strengthRank(source.level);
+    const controllerRank=immediate?strengthRank(next.level):0;
+    const delta=controllerRank-sourceRank;
+    let strengthCompare="强弱等级待核";
+    if(immediate&&sourceRank&&controllerRank){
+      strengthCompare=delta===0?"制衡星与被制衡星同档":delta>0?"制衡星高"+delta+"档":"制衡星低"+Math.abs(delta)+"档";
+    }
+    findings.push({source:source,rule:rule,next:next,immediate:immediate,later:later,laterGap:later?laterIndex-i-1:0,strengthCompare:strengthCompare});
   });
   return findings;
+}
+
+function describeControlAudit(audit) {
+  if(audit.immediate){
+    return "紧接"+audit.next.pair+audit.next.star+"（"+(audit.next.level||"强弱待核")+"），对应制衡星已出现；强弱对照：被制衡方"+(audit.source.level||"待核")+"，制衡方"+(audit.next.level||"待核")+"，"+audit.strengthCompare+"。按课堂口诀形成制衡线索，但不等于前一磁场完全消失。";
+  }
+  if(audit.later){
+    return "没有紧接"+audit.rule.controller+"；后段第"+audit.later.index+"组才出现"+audit.later.pair+audit.later.star+"（"+(audit.later.level||"强弱待核")+"），中间隔"+audit.laterGap+"组，不按直接制衡计算。";
+  }
+  return "后续未出现对应的"+audit.rule.controller+"，当前未见“"+audit.rule.phrase+"”的直接制衡组合。";
+}
+
+function fiveGhostCombination(pairs) {
+  const meanings={"六煞":"课堂取婚姻不稳定之象","绝命":"课堂取小人、冲突、损失之象","祸害":"课堂取健康方面不利象意"};
+  const out=[];
+  pairs.forEach((p,i)=>{
+    if(p.star!=="五鬼") return;
+    const target=pairs.slice(i+1).find(q=>meanings[q.star]);
+    if(target) out.push({source:p,target:target,adjacent:pairs[i+1]===target,meaning:meanings[target.star]});
+  });
+  return out;
 }
 
 function segmentInfo(converted) {
@@ -395,15 +465,11 @@ function renderTailRecommendations(tails,ming) {
 
 function renderControls(pairs) {
   const findings=getControls(pairs);
-  if (!findings.length) return `<p class="muted">当前号码未识别到可检查的凶星组合。</p>`;
+  if(!findings.length) return "<p class='muted'>当前号码未识别到需要核对的凶星制衡关系。</p>";
   return findings.map(x=>{
-    const status=x.found
-      ? `后续第${x.later.index}组出现<strong>${x.rule.controller}</strong>（${x.later.pair}），可作为制衡/调合线索。`
-      : `后续组合中暂未识别到<strong>${x.rule.controller}</strong>。`;
-    return `<div class="control-row"><strong>${x.source.pair} ${x.source.star}</strong>：${x.rule.phrase}。${status}</div>`;
+    return "<div class='control-row'><strong>"+escapeHtml(x.source.pair)+" "+escapeHtml(x.source.star)+"（"+escapeHtml(x.source.level||"强弱待核")+"）</strong>："+escapeHtml(x.rule.phrase)+"。 "+escapeHtml(describeControlAudit(x))+"</div>";
   }).join("");
 }
-
 
 function reportSection(n,title,body) {
   return `<div class="panel report-section"><div class="report-head"><div class="report-no">${String(n).padStart(2,"0")}</div><div><div class="report-kicker">GUANDAO · COMPREHENSIVE READING</div><h2>${escapeHtml(title)}</h2></div></div>${body}</div>`;
@@ -433,9 +499,9 @@ function renderAnalysis(a) {
   const tail=digits.slice(-4);
   const tailItems=scanPairs(tail);
   const segments=[
-    {name:"过去",value:digits.slice(0,3),hint:"前三位"},
-    {name:"现在",value:digits.slice(3,7),hint:"中四位"},
-    {name:"将来",value:digits.slice(7,11),hint:"后四位"}
+    {name:"过去",value:digits.slice(0,3),hint:"前三位",offset:0},
+    {name:"现在",value:digits.slice(3,7),hint:"中四位",offset:3},
+    {name:"将来",value:digits.slice(7,11),hint:"后四位",offset:7}
   ].map(s=>({...s,items:scanPairs(s.value)}));
   const tailNames=tailItems.map(p=>`${p.star||"待补"}${p.pair}`).join(" → ");
   const runs=[];
@@ -445,12 +511,9 @@ function renderAnalysis(a) {
     if(j-i>1)runs.push({star:items[i].star,count:j-i,items:items.slice(i,j)});
     i=j;
   }
-  const controlRows=items.map((p,i)=>{
-    if(!p.star||!CONTROL[p.star])return "";
-    const next=items[i+1];
-    const found=!!next&&next.star===CONTROL[p.star].controller;
-    return `<li><strong>${p.pair}${p.star}</strong>：${CONTROL[p.star].phrase}。${found?`紧接${next.pair}${next.star}，可作为制衡线索，但不代表前一磁场完全消失。`:`后续未紧接${CONTROL[p.star].controller}，暂不认定形成直接制衡。`}</li>`;
-  }).join("");
+  const controlRows=getControls(items);
+  const controlByIndex=new Map(controlRows.map(row=>[row.source.index,row]));
+  const fiveGhostRows=fiveGhostCombination(items);
   const kinDigits=[...tail];
   const kinLabels=["兄弟朋友","自己","子女","事业"];
   const kinHtml=kinLabels.map((label,i)=>{
@@ -589,37 +652,70 @@ function renderAnalysis(a) {
     <p>祸害${counts["祸害"]||0}组，按课堂取象偏向口才、表达、口舌；六煞${counts["六煞"]||0}组，偏向公关、交际、人际关系。${counts["祸害"]>1?"祸害重复出现，表达与口舌取象较突出。":""}</p>
     <h3>2. 六亲宫位（按尾四位顺序取象）</h3>
     <div class="table-scroll"><table class="report-table"><thead><tr><th>宫位</th><th>尾四位数字</th><th>单宫取象</th></tr></thead><tbody>${kinHtml}</tbody></table></div>
-    <p class="muted">本节沿用你提供的示例结构：尾四位依次对应兄弟朋友、自己、子女、事业；8取九天，9取空亡。其他数字的单宫象义尚未全部录入，不自行补造。</p>
+    <p class="muted">本节沿用第十八课示例结构：尾四位依次对应兄弟朋友、自己、子女、事业；单宫数字按第十八课奇门八神表显示。单宫象义与双宫磁场分开判断，不混用。</p>
     <div class="insight warn">空亡仅为传统数字取象，不代表现实中的生育能力、子女数量、个人能力或人生结果。</div>
   `));
 
   // 07
-  report.push(reportSection(7,"磁场衔接与制衡",`
-    <h3>逐段衔接</h3>
-    <ol class="conclusion-list">${items.map((p,i)=>{const next=items[i+1];if(!next)return `<li>${p.pair}${p.star||"待核实"}为当前序列末段。</li>`;let text=`${p.pair}${p.star||"待核实"} → ${next.pair}${next.star||"待核实"}`;if(p.star==="五鬼"&&next.star==="祸害")text+="：五鬼在前接祸害，按你提供的课堂取象，需留意凶星衔接及身体健康方面的不利象意。";else if(p.star==="祸害"&&next.star==="伏位")text+="：辅弼（伏位）紧接祸害，可作为制衡线索，但不能认定祸害完全消失。";else if(p.star==="祸害"&&next.star==="延年")text+="：延年可体现责任与稳定，但不是本条口诀中直接制衡祸害的磁场。";else if(p.star==="五鬼"&&next.star==="生气")text+="：符合“生气降五鬼”的制衡观察方向。";else if(p.star==="六煞"&&next.star==="延年")text+="：符合“延年制六煞”的制衡观察方向。";else text+="：按前后组合关系观察，不将不同磁场简单视为相互抵消。";return `<li>${text}</li>`;}).join("")}</ol>
-    <h3>制衡口诀</h3>
-    <ul class="conclusion-list"><li>天医欺绝命</li><li>生气降五鬼</li><li>延年制六煞</li><li>辅弼（伏位）克祸害</li></ul>
-    ${fiveGhostWithHarm?`<div class="insight warn">本号码存在五鬼在前、后续出现祸害的结构。按你提供的课堂口径，五鬼加祸害需特别关注其组合象意；不将其描述为确定的健康结果。</div>`:""}
-  `));
+  report.push(reportSection(7,"磁场衔接与制衡","
+    <h3>逐组衔接：强弱、对应口诀与是否制衡</h3>
+    <p>每组先看自身强弱，再看紧接的下一组。只有紧接对应口诀中的磁场，才记为直接制衡；后段出现只作后续信息，不算直接制衡。</p>
+    <ol class='conclusion-list'>"+items.map((p,i)=>{
+      const next=items[i+1];
+      const sourceLabel=escapeHtml(p.pair+" "+(p.star||"待补")+"（"+(p.level||"强弱待核")+"）");
+      if(!next)return "<li><strong>"+sourceLabel+"</strong>为当前序列末组，没有后续组合可承接。</li>";
+      const nextLabel=escapeHtml(next.pair+" "+(next.star||"待补")+"（"+(next.level||"强弱待核")+"）");
+      const audit=controlByIndex.get(p.index);
+      let detail=audit?describeControlAudit(audit):"本组不属于四条直接制衡口诀；仍需结合两组各自象义与强弱观察。";
+      if(p.star==="五鬼"&&["六煞","绝命","祸害"].includes(next.star)){
+        const pattern=fiveGhostRows.find(x=>x.source.index===p.index&&x.target.index===next.index);
+        if(pattern)detail+=" 另按本课“五鬼在前”的组合取象："+pattern.meaning+"。";
+      }
+      return "<li><strong>"+sourceLabel+" → "+nextLabel+"</strong>："+escapeHtml(detail)+"</li>";
+    }).join("")+"</ol>
+    <h3>本号码的制衡结果</h3>
+    "+(controlRows.length?controlRows.map(x=>"<div class='control-row'><strong>"+escapeHtml(x.source.pair+" "+x.source.star+"（"+(x.source.level||"强弱待核")+"）")+"</strong> → 对应口诀："+escapeHtml(x.rule.phrase)+"。 "+escapeHtml(describeControlAudit(x))+"</div>").join(""):"<p>当前未识别到四类凶星组合，无对应制衡项需要检查。</p>")+"
+    "+(fiveGhostRows.length?"<h3>五鬼在前，后续凶星的课堂提示</h3><ul class='conclusion-list'>"+fiveGhostRows.map(x=>"<li><strong>"+escapeHtml(x.source.pair+"五鬼（"+(x.source.level||"强弱待核")+"） → "+x.target.pair+x.target.star+"（"+(x.target.level||"强弱待核")+"）")+"</strong>："+(x.adjacent?"紧接出现":"后段出现（非紧接）")+"；"+escapeHtml(x.meaning)+"。这是课堂取象，不是现实结果或健康诊断。</li>").join("")+"</ul>":"")+"
+    <div class='insight'><strong>制衡口诀</strong><br>天医欺绝命 · 生气降五鬼 · 延年制六煞 · 辅弼（伏位）克祸害。<br>强弱等级只用于比较磁场层级；本课没有提供可计算的“抵消百分比”，因此不把制衡写成完全抵消。</div>
+  "));
 
   // 08
-  report.push(reportSection(8,"缺失磁场分析",`
-    <div class="table-scroll"><table class="report-table"><thead><tr><th>缺失磁场</th><th>课堂取象</th><th>当前号码分析</th></tr></thead><tbody>
-      ${STAR_DATA.filter(s=>(counts[s.star]||0)===0).map(s=>`<tr><td>${s.star}</td><td>${s.meaning}</td><td>当前未识别到该磁场组合。</td></tr>`).join("")||"<tr><td colspan='3'>八星均有出现（以当前录入规则为准）。</td></tr>"}
-    </tbody></table></div>
-    <p>缺失磁场不等于现实生活中缺少对应能力或资源；含0等未确认的组合可能影响统计，不能据此断定磁场不存在。</p>
-  `));
+  const missingRows=STAR_DATA.filter(star=>(counts[star.star]||0)===0);
+  report.push(reportSection(8,"缺失磁场分析","
+    "+(missingRows.length?"<div class='table-scroll'><table class='report-table'><thead><tr><th>缺失磁场</th><th>课堂象义／缺失取象</th><th>本号码结论</th></tr></thead><tbody>"+missingRows.map(star=>"<tr><td><strong>"+escapeHtml(star.star)+"</strong></td><td>"+escapeHtml(star.absence)+"</td><td>完整号码中未识别到该磁场组合（当前统计为0组）。</td></tr>").join("")+"</tbody></table></div>":"<div class='insight'>当前已识别到八星全部类别，没有缺失磁场。</div>")+"
+    <h3>本号码的统计边界</h3>
+    <p>已识别："+STAR_DATA.filter(star=>(counts[star.star]||0)>0).map(star=>star.star+counts[star.star]+"组").join("、")||"暂无"+"。</p>
+    <p>未识别："+(missingRows.map(star=>star.star).join("、")||"无")+"。</p>
+    <p class='muted'>第十八课明确给出的缺失取象是：缺天医对应财富、信仰、技能、健康方面象意不足；缺生气对应团队、贵人、领导帮扶、事业发展契机不足。其他星曜若讲义没有单列缺失断语，本报告只说明号码未出现，不擅自推断现实中缺少某种能力或资源。含0、未收录组合仍单独标记，不强行计入八星。</p>
+  "));
 
   // 09
-  report.push(reportSection(9,"过去、现在、将来",`
-    <div class="year-grid">${segments.map(s=>`<div class="year-card"><strong>${s.value}</strong><span>${s.name} · ${s.hint}</span><p>${s.items.map(p=>`${p.star||"卡顿/待补"}${p.pair}`).join(" → ")||"暂无组合"}</p></div>`).join("")}</div>
-    <p>过去：${segments[0].items.map(p=>p.star||"待补").join(" → ")||"待补"}。</p>
-    <p>现在：${segments[1].items.map(p=>p.star||"待补").join(" → ")||"待补"}。</p>
-    <p>将来：${segments[2].items.map(p=>p.star||"待补").join(" → ")||"待补"}。</p>
-    <p class="muted">按前三位、中四位、后四位进行分段取象；这是课程工具的观察框架，不是对现实人生经历的确定性描述。</p>
-  `));
+  const phaseCards=segments.map(segment=>{
+    const known=segment.items.filter(p=>p.star);
+    const phaseCounts=countBy(known,"star");
+    const dominant=Object.keys(phaseCounts).sort((a,b)=>phaseCounts[b]-phaseCounts[a]);
+    const strongest=known.slice().sort((a,b)=>strengthRank(b.level)-strengthRank(a.level))[0];
+    const phaseLines=segment.items.map(p=>{
+      const globalIndex=segment.offset+p.index;
+      const audit=controlByIndex.get(globalIndex);
+      const detail=audit?describeControlAudit(audit):p.meaning;
+      return "<li><strong>"+escapeHtml(p.pair+" "+(p.star||"待补")+"（"+(p.level||"强弱待核")+"）")+"</strong>："+escapeHtml(detail||"本课未提供该组合的细分象义。")+"</li>";
+    }).join("");
+    const headline=known.length
+      ?"本段识别"+known.length+"组；出现较多的是"+dominant.slice(0,2).join("、")+"；最强单组为"+strongest.pair+strongest.star+"（"+strongest.level+"）。"
+      :"本段没有识别到已收录的双宫磁场。";
+    const sequence=segment.items.map(p=>p.pair+(p.star||"待补")+"（"+(p.level||"待核")+"）").join(" → ");
+    return "<div class='year-card'><strong>"+escapeHtml(segment.value)+"</strong><span>"+escapeHtml(segment.name+" · "+segment.hint)+"</span><p>"+escapeHtml(sequence||"暂无组合")+"</p><p>"+escapeHtml(headline)+"</p><ul class='conclusion-list'>"+phaseLines+"</ul></div>";
+  }).join("");
+  const bridges=[{name:"过去 → 现在",item:items[2]},{name:"现在 → 将来",item:items[6]}].filter(x=>x.item);
+  report.push(reportSection(9,"过去、现在、将来","
+    <div class='year-grid'>"+phaseCards+"</div>
+    <h3>阶段交界处的两组数字</h3>
+    <ul class='conclusion-list'>"+bridges.map(x=>"<li><strong>"+escapeHtml(x.name+"："+x.item.pair+" "+(x.item.star||"待补")+"（"+(x.item.level||"强弱待核")+"）")+"</strong>：这是跨越分段边界的组合，单独列出，不混入过去、现在或将来段内统计。象义："+escapeHtml(x.item.meaning||"待补充")+"。</li>").join("")+"</ul>
+    <p class='muted'>前三位代表过去，中四位代表现在，后四位代表将来。报告同时拆分段内磁场与阶段交界组合，避免漏掉第3—4位、第7—8位的衔接。这里是课堂观察框架，不是对现实人生经历的确定性预测。</p>
+  "));
 
-  // 10
+// 10
   report.push(reportSection(10,"重点应期",`
     <div class="table-scroll"><table class="report-table"><thead><tr><th>磁场</th><th>应期地支</th><th>本号码是否出现</th></tr></thead><tbody>
       ${Object.entries(futureMap).map(([branch,stars])=>stars.map(star=>`<tr><td>${star}</td><td>${branch}</td><td>${counts[star]?"出现"+counts[star]+"组":"未出现"}</td></tr>`).join("")).join("")}
@@ -659,6 +755,9 @@ function renderAnalysis(a) {
   const riskText=[];
   if((counts["祸害"]||0)>1)riskText.push(`祸害重复${counts["祸害"]}组，表达、口舌取象偏重`);
   if((counts["五鬼"]||0)>1)riskText.push(`五鬼出现${counts["五鬼"]}组，需检查是否结党及后续衔接`);
+  const uncontrolled=controlRows.filter(x=>!x.immediate);
+  if(uncontrolled.length)riskText.push(`${uncontrolled.length}组凶星未紧接对应口诀制衡星：${uncontrolled.map(x=>x.source.pair+x.source.star+"→"+x.rule.controller).join("、")}；后段出现不按直接制衡计算`);
+  if(fiveGhostRows.length)riskText.push(`五鬼在前，后续接续${[...new Set(fiveGhostRows.map(x=>x.target.star))].join("、")}；需结合各组强弱查看凶星衔接`);
   if(!(counts["天医"]||0))riskText.push("当前未识别到天医；含0的未确认组合可能影响判断");
   if(endStar && endStar!=="延年")riskText.push("后四位没有以延年收尾");
   if(!riskText.length)riskText.push("需继续结合强弱和宫位规则核验");

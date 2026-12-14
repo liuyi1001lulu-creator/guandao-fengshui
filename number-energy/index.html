@@ -173,7 +173,7 @@ footer{text-align:center;color:#89948c;font-size:12px;padding:20px}
     </div>
     <div class="note">
       <strong>计算边界</strong><br>
-      802按截图示例识别为卡顿生气，其他含0组合待核实；数字5先按性别转换，再识别相邻磁场。未录入的组合会明确标为“待补充”，不会强行解释。
+      第十八课明确的0卡顿案例：103为13天医叠加0卡顿，802为卡顿后接生气，608为卡顿天医；其他含0组合待核实，不擅自跨位拼接。数字5先按性别转换，再识别相邻磁场。
     </div>
     <div class="notice-blue" style="margin-top:14px">
       <strong>课程依据</strong><br>
@@ -303,10 +303,17 @@ function scanPairs(converted) {
   const pairs = [];
   let i = 0;
   while (i < converted.length - 1) {
-    // 已提供的课堂案例：802 = 卡顿生气。仅录入这一明确案例，不自行扩展其他0组合。
-    if (converted.slice(i, i + 3) === "802") {
-      pairs.push({index:i+1,pair:converted.slice(i, i + 3),status:"special",star:"生气",level:"卡顿型（课堂案例）",kind:"good",branch:"亥卯未",meaning:"0卡顿后接生气；按已提供的802案例取象。"});
-      i += 2;
+    // 仅录入第十八课明确举出的0卡顿案例，不把规则扩展到其他含0组合。
+    const specialCases={
+      "103":{star:"天医",branch:"寅午戌",meaning:"按本课案例，13天医叠加0卡顿，取财富、健康方面阻滞之象。"},
+      "802":{star:"生气",branch:"亥卯未",meaning:"按本课案例，0卡顿后接生气之象。"},
+      "608":{star:"天医",branch:"寅午戌",meaning:"按本课案例，608取卡顿天医之象。"}
+    };
+    const specialKey=Object.keys(specialCases).find(key=>converted.slice(i,i+3)===key);
+    if(specialKey){
+      const data=specialCases[specialKey];
+      pairs.push({index:i+1,pair:specialKey,status:"special",star:data.star,level:"卡顿型（课堂案例）",kind:"good",branch:data.branch,meaning:data.meaning});
+      i+=2;
       continue;
     }
     const pair = converted.slice(i, i + 2);
@@ -493,7 +500,7 @@ function reportSection(n,title,body) {
 function renderReportTable(items) {
   return `<div class="table-scroll"><table class="report-table"><thead><tr><th>数字组合</th><th>磁场</th><th>课堂取象</th><th>强弱</th></tr></thead><tbody>${items.map(p=>`
     <tr><td><strong>${escapeHtml(p.pair)}</strong></td>
-    <td>${p.star?`<span class="star-chip ${p.kind==="bad"?"bad":p.status==="special"?"special":""}">${escapeHtml(p.status==="special"?"卡顿生气":p.star)}</span>`:"<span class='star-chip special'>卡顿／待补</span>"}</td>
+    <td>${p.star?`<span class="star-chip ${p.kind==="bad"?"bad":p.status==="special"?"special":""}">${escapeHtml(p.status==="special"?"卡顿型"+p.star:p.star)}</span>`:"<span class='star-chip special'>卡顿／待补</span>"}</td>
     <td>${escapeHtml(p.meaning||"待补充")}</td><td>${escapeHtml(p.level||"—")}</td></tr>`).join("")}</tbody></table></div>`;
 }
 function renderBars(counts) {
@@ -606,7 +613,7 @@ function renderAnalysis(a) {
   const endStar=tailItems.length?tailItems[tailItems.length-1].star:null;
   const tailHarm=tailItems.filter(p=>p.star==="祸害").length;
   const tailVolt=tailItems.filter(p=>p.star==="伏位").length;
-  const special802=items.some(p=>p.pair==="802");
+  const specialZeroCases=items.filter(p=>p.status==="special");
   const totalGroupCount=a.matchDen;
   const report=[];
 
@@ -620,9 +627,9 @@ function renderAnalysis(a) {
 
   // 02
   report.push(reportSection(2,"完整磁场定性",`
-    <p class="muted">以下按转换后的号码逐段识别；802按截图案例暂作特殊识别；其他含0组合仍标记待核实，结论可能不完整。</p>
+    <p class="muted">以下按转换后的号码逐段识别；103、802、608按第十八课明确案例作卡顿型特殊识别；其他含0组合仍标记待核实，结论可能不完整。</p>
     ${renderReportTable(items)}
-    <div class="insight">整体序列：<strong>${items.map(p=>p.star?`${p.pair}${p.star}`:`${p.pair}待核实`).join(" → ")}</strong>。${special802?"其中802按“卡顿生气”特殊组合处理。":""} ${dominant.length?`当前数量较多的磁场为${dominant.join("、")}。`:""}</div>
+    <div class="insight">整体序列：<strong>${items.map(p=>p.star?`${p.pair}${p.star}`:`${p.pair}待核实`).join(" → ")}</strong>。${specialZeroCases.length?"命中课堂卡顿案例："+specialZeroCases.map(p=>p.pair+"（卡顿型"+p.star+"）").join("、")+"。":""} ${dominant.length?`当前数量较多的磁场为${dominant.join("、")}。`:""}</div>
   `));
 
   // 03

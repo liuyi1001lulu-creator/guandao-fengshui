@@ -615,8 +615,8 @@ function renderAnalysis(a) {
     <div class="run-list">${tailItems.map(p=>`<span class="run-chip"><b>${p.pair}</b> ${p.star||"待补"} ${p.level||""}</span>`).join("")}</div>
     <p><strong>后四位定性：</strong>${tailItems.map(p=>p.star||"待补").join(" → ")}</p>
     <ol class="conclusion-list">
-      <li>祸害识别到${tailHarm}次。${tailHarm ? "按课堂取象，涉及表达、沟通与口舌。" : "当前未识别到祸害。"}</li>
-      <li>伏位出现${tailVolt}次，代表稳定、重复、积累；伏位属于辅弼磁场，可观察其对前一组祸害的制衡。</li>
+      <li>祸害识别到${tailHarm}次。${tailHarm ? "按课堂取象，涉及表达、沟通与口舌；还要逐组检查后面是否紧接伏位。" : "当前未识别到祸害。"}</li>
+      <li>伏位出现${tailVolt}次。${tailVolt ? "伏位取伏吟、双倍叠加、庇佑之象；若紧接祸害，可作为辅弼制衡线索。" : "当前后四位没有识别到伏位，不能按“辅弼克祸害”认定祸害已被制衡。"}</li>
       <li>最终以<strong>${endStar||"待补"}</strong>收尾。${endStar==="延年"?"符合延年收尾方向。":endStar?"未以延年收尾。":"收尾规则尚待确认。"}伏位夹在祸害之间不代表祸害完全消失，仍需看最后一组磁场。</li>
     </ol>
     <div class="insight warn">后四位是号码重点观察区。本报告突出其结构，不把任何单组磁场直接等同于现实结果。</div>
@@ -660,10 +660,10 @@ function renderAnalysis(a) {
   const sequenceHtml=items.map((p,i)=>{
     const next=items[i+1];
     const sourceLabel=escapeHtml(p.pair+" "+(p.star||"待补")+"（"+(p.level||"强弱待核")+"）");
-    if(!next)return "<li><strong>"+sourceLabel+"</strong>为当前序列末组，没有后续组合可承接。</li>";
+    if(!next)return "<li><strong>"+sourceLabel+"</strong>："+escapeHtml(p.meaning||"本课未提供该组合的细分象义。")+"；为当前序列末组，没有后续组合可承接。</li>";
     const nextLabel=escapeHtml(next.pair+" "+(next.star||"待补")+"（"+(next.level||"强弱待核")+"）");
     const audit=controlByIndex.get(p.index);
-    let detail=audit?describeControlAudit(audit):"本组不属于四条直接制衡口诀；仍需结合两组各自象义与强弱观察。";
+    let detail=(p.meaning?p.meaning+"；":"")+(audit?describeControlAudit(audit):"本组不属于四条直接制衡口诀；仍需结合两组各自象义与强弱观察。");
     if(p.star==="五鬼"&&["六煞","绝命","祸害"].includes(next.star)){
       const pattern=fiveGhostRows.find(x=>x.source.index===p.index&&x.target.index===next.index);
       if(pattern)detail+=" 另按本课“五鬼在前”的组合取象："+pattern.meaning+"。";
@@ -715,7 +715,7 @@ function renderAnalysis(a) {
     const phaseLines=segment.items.map(p=>{
       const globalIndex=segment.offset+p.index;
       const audit=controlByIndex.get(globalIndex);
-      const detail=audit?describeControlAudit(audit):p.meaning;
+      const detail=(p.meaning?p.meaning+"；":"")+(audit?describeControlAudit(audit):"");
       return "<li><strong>"+escapeHtml(p.pair+" "+(p.star||"待补")+"（"+(p.level||"强弱待核")+"）")+"</strong>："+escapeHtml(detail||"本课未提供该组合的细分象义。")+"</li>";
     }).join("");
     const headline=known.length
@@ -726,7 +726,8 @@ function renderAnalysis(a) {
   }).join("");
   const bridges=[{name:"过去 → 现在",item:items[2]},{name:"现在 → 将来",item:items[6]}].filter(x=>x.item);
   const bridgeHtml=bridges.map(x=>{
-    return "<li><strong>"+escapeHtml(x.name+"："+x.item.pair+" "+(x.item.star||"待补")+"（"+(x.item.level||"强弱待核")+"）")+"</strong>：这是跨越分段边界的组合，单独列出，不混入过去、现在或将来段内统计。象义："+escapeHtml(x.item.meaning||"待补充")+"。</li>";
+    const meaning=(x.item.meaning||"待补充").replace(/[。；]+$/,"");
+    return "<li><strong>"+escapeHtml(x.name+"："+x.item.pair+" "+(x.item.star||"待补")+"（"+(x.item.level||"强弱待核")+"）")+"</strong>：这是跨越分段边界的组合，单独列出，不混入过去、现在或将来段内统计。象义："+escapeHtml(meaning)+"。</li>";
   }).join("");
   const section9Html=[
     "<div class='year-grid'>"+phaseCards+"</div>",

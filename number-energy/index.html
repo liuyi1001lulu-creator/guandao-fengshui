@@ -375,8 +375,12 @@ function fiveGhostCombination(pairs) {
   const out=[];
   pairs.forEach((p,i)=>{
     if(p.star!=="五鬼") return;
-    const target=pairs.slice(i+1).find(q=>meanings[q.star]);
-    if(target) out.push({source:p,target:target,adjacent:pairs[i+1]===target,meaning:meanings[target.star]});
+    const seen=new Set();
+    pairs.slice(i+1).forEach(q=>{
+      if(!meanings[q.star]||seen.has(q.star)) return;
+      seen.add(q.star);
+      out.push({source:p,target:q,adjacent:pairs[i+1]===q,meaning:meanings[q.star]});
+    });
   });
   return out;
 }

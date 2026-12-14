@@ -306,7 +306,7 @@ function scanPairs(converted) {
     // 仅录入第十八课明确举出的0卡顿案例，不把规则扩展到其他含0组合。
     const specialCases={
       "103":{star:"天医",branch:"寅午戌",meaning:"按本课案例，13天医叠加0卡顿，取财富、健康方面阻滞之象。"},
-      "802":{star:"生气",branch:"亥卯未",meaning:"按本课案例，0卡顿后接生气之象。"},
+      "802":{star:"生气",branch:"亥卯未",meaning:"802按卡顿生气案例识别。生气本取团队、贵人、领导帮扶、事业发展机会之象；0代表卡顿，合参可观察相关机会推进受阻、延迟或不顺。讲义未单列卡顿生气的独立强弱档及确定断语，因此不按正常生气四档计强度，也不判定生气完全失效。"},
       "608":{star:"天医",branch:"寅午戌",meaning:"按本课案例，608取卡顿天医之象。"}
     };
     const specialKey=Object.keys(specialCases).find(key=>converted.slice(i,i+3)===key);
@@ -345,9 +345,13 @@ function getControls(pairs) {
     if(!source.star||!CONTROL[source.star]) return;
     const rule=CONTROL[source.star];
     const next=pairs[i+1]||null;
-    const laterIndex=pairs.findIndex((p,j)=>j>i+1&&p.star===rule.controller);
+    const immediateStar=!!next&&next.star===rule.controller;
+    const immediate=immediateStar&&next.status!=="special";
+    const immediateCardun=immediateStar&&next.status==="special";
+    const laterIndex=pairs.findIndex((p,j)=>j>i+1&&p.star===rule.controller&&p.status!=="special");
     const later=laterIndex>=0?pairs[laterIndex]:null;
-    const immediate=!!next&&next.star===rule.controller;
+    const laterSpecialIndex=pairs.findIndex((p,j)=>j>i+1&&p.star===rule.controller&&p.status==="special");
+    const laterSpecial=laterSpecialIndex>=0?pairs[laterSpecialIndex]:null;
     const sourceRank=strengthRank(source.level);
     const controllerRank=immediate?strengthRank(next.level):0;
     const delta=controllerRank-sourceRank;
@@ -355,21 +359,26 @@ function getControls(pairs) {
     if(immediate&&sourceRank&&controllerRank){
       strengthCompare=delta===0?"制衡星与被制衡星同档":delta>0?"制衡星高"+delta+"档":"制衡星低"+Math.abs(delta)+"档";
     }
-    findings.push({source:source,rule:rule,next:next,immediate:immediate,later:later,laterGap:later?laterIndex-i-1:0,strengthCompare:strengthCompare});
+    findings.push({source:source,rule:rule,next:next,immediate:immediate,immediateCardun:immediateCardun,later:later,laterGap:later?laterIndex-i-1:0,laterSpecial:laterSpecial,laterSpecialGap:laterSpecial?laterSpecialIndex-i-1:0,strengthCompare:strengthCompare});
   });
   return findings;
 }
 
 function describeControlAudit(audit) {
+  if(audit.immediateCardun){
+    return "紧接"+audit.next.pair+"卡顿型"+audit.next.star+"；对应星曜虽然出现，但属于0卡顿案例。第十八课未明确卡顿型制衡星能否完整执行口诀，因此只记为卡顿制衡线索，不计作标准直接制衡。";
+  }
   if(audit.immediate){
     return "紧接"+audit.next.pair+audit.next.star+"（"+(audit.next.level||"强弱待核")+"），对应制衡星已出现；强弱对照：被制衡方"+(audit.source.level||"待核")+"，制衡方"+(audit.next.level||"待核")+"，"+audit.strengthCompare+"。按课堂口诀形成制衡线索，但不等于前一磁场完全消失。";
   }
   if(audit.later){
     return "没有紧接"+audit.rule.controller+"；后段第"+audit.later.index+"组才出现"+audit.later.pair+audit.later.star+"（"+(audit.later.level||"强弱待核")+"），中间隔"+audit.laterGap+"组，不按直接制衡计算。";
   }
+  if(audit.laterSpecial){
+    return "后段出现"+audit.laterSpecial.pair+"卡顿型"+audit.laterSpecial.star+"，但它不是紧接组合，且属于0卡顿案例；只记为后续卡顿线索，不按标准直接制衡计算。";
+  }
   return "后续未出现对应的"+audit.rule.controller+"，当前未见“"+audit.rule.phrase+"”的直接制衡组合。";
 }
-
 function fiveGhostCombination(pairs) {
   const meanings={"六煞":"课堂取婚姻不稳定之象","绝命":"课堂取小人、冲突、损失之象","祸害":"课堂取健康方面不利象意"};
   const out=[];
@@ -392,6 +401,13 @@ function cleanMeaning(value) {
 function describeGoodStarRelation(item,previous) {
   const target={"天医":"绝命","生气":"五鬼","延年":"六煞","伏位":"祸害"}[item.star];
   if(!target) return "";
+  if(item.status==="special"){
+    const previousLabel=previous?previous.pair+previous.star+"（"+(previous.level||"强弱待核")+"）":"序列前无上一组";
+    if(previous&&previous.star===target){
+      return "本组虽是"+target+"的对应制衡星，但属于卡顿型"+item.star+"（"+item.pair+"）；第十八课未明确卡顿型制衡星能否完整执行口诀，因此只记为卡顿制衡线索，不按标准直接制衡计算。前组为"+previousLabel+"。";
+    }
+    return "本组为卡顿型"+item.star+"（"+item.pair+"），0代表卡顿；虽归入"+item.star+"类，但不按正常"+item.star+"强弱档计，也不作为标准制衡星。前一组为"+previousLabel+"。";
+  }
   if(previous&&previous.star===target){
     const a=strengthRank(previous.level),b=strengthRank(item.level),delta=b-a;
     const compare=a&&b?(delta===0?"两组同档":delta>0?"制衡方高"+delta+"档":"制衡方低"+Math.abs(delta)+"档"):"强弱待核";
@@ -400,7 +416,6 @@ function describeGoodStarRelation(item,previous) {
   const previousLabel=previous?previous.pair+previous.star+"（"+(previous.level||"强弱待核")+"）":"序列前无上一组";
   return "本组虽是"+target+"的对应制衡星，但前一组为"+previousLabel+"，不是"+target+"，因此不能视为对前一组的直接制衡。";
 }
-
 function segmentInfo(converted) {
   return [
     {name:"过去",value:converted.slice(0,3),hint:"前3位"},
@@ -514,11 +529,41 @@ function renderBars(counts) {
     return `<div class="bar-row"><span>${s.star}</span><div class="bar-track"><div class="bar-fill ${s.kind==="bad"?"bad":n===0?"zero":""}" style="width:${n?Math.max(4,n/max*100):0}%"></div></div><strong>${n}</strong></div>`;
   }).join("")}</div>`;
 }
+function analyzeCoalition(items) {
+  const rows=STAR_DATA.map(star=>{
+    const own=items.filter(p=>p.star===star.star);
+    const normal=own.filter(p=>p.status==="known");
+    const stalled=own.filter(p=>p.status==="special");
+    const levels=["最强","强","较弱","最弱"].map(level=>({level,count:normal.filter(p=>p.level===level).length})).filter(x=>x.count);
+    const highCount=normal.filter(p=>p.level==="最强"||p.level==="强").length;
+    return {star:star.star,count:own.length,normalCount:normal.length,stalled:stalled,stalledCount:stalled.length,levels:levels,highCount:highCount,quantityConcentrated:own.length>=2,strengthConcentrated:highCount>=2};
+  });
+  const maxCount=Math.max(0,...rows.map(row=>row.count));
+  rows.forEach(row=>{row.countLeader=row.count>0&&row.count===maxCount&&maxCount>=2;row.doubleConcentrated=row.quantityConcentrated&&row.strengthConcentrated;});
+  return rows;
+}
+
+function renderCoalitionAnalysis(rows) {
+  const active=rows.filter(row=>row.count>0);
+  if(!active.length) return "<div class=\"insight\"><strong>自动结党成势判断</strong><p>当前没有识别到可统计的八星磁场。</p></div>";
+  const cards=active.map(row=>{
+    const distribution=row.levels.map(x=>x.level+x.count+"组").join("、")||"无正常四档强弱组合";
+    const stalledText=row.stalledCount?"；卡顿型"+row.stalledCount+"组（"+row.stalled.map(x=>x.pair).join("、")+"），单独列示、不计入四档强弱":"；无卡顿型组合";
+    let verdict;
+    if(row.doubleConcentrated) verdict=row.countLeader?"数量最多且强度集中，判为主导型双重结党成势":"数量与强度均集中，判为双重结党成势";
+    else if(row.quantityConcentrated) verdict="数量重复出现，但最强／强档不足2组，暂不判为强度型结党成势";
+    else if(row.highCount) verdict="有强／最强单组，但数量不足2组，属于单组强势，不构成结党";
+    else verdict="尚未达到数量与强度双重集中的条件";
+    return "<div class=\"insight\"><strong>"+escapeHtml(row.star)+"："+escapeHtml(verdict)+"</strong><p>共"+row.count+"组；正常组合"+row.normalCount+"组（"+escapeHtml(distribution)+"）；最强／强档合计"+row.highCount+"组"+escapeHtml(stalledText)+"。</p></div>";
+  }).join("");
+  return "<div class=\"coalition-analysis\"><h3>自动结党成势判断</h3><p class=\"muted\">网站透明识别口径：同类组合≥2组，记为数量集中；正常组合中“最强／强”档≥2组，记为强度集中；两项同时满足，标为双重结党成势。第十八课要求数量与强弱结合，但没有规定固定数值门槛，因此这是网站辅助归纳口径，不冒充老师原定阈值。</p>"+cards+"</div>";
+}
 function renderAnalysis(a) {
   const ming=a.ming, digits=a.conversion.converted;
   const items=a.pairs;
   const known=items.filter(p=>p.star);
   const counts=countBy(known,"star");
+  const coalitionRows=analyzeCoalition(items);
   const good=known.filter(p=>p.kind==="good").length;
   const bad=known.filter(p=>p.kind==="bad").length;
   const zero=items.filter(p=>p.status==="zero").length;
@@ -549,6 +594,8 @@ function renderAnalysis(a) {
     const meaning=single?`${single[1]}：${single[2]}`:"单宫象义尚待课程资料补充";
     return `<tr><td>${label}</td><td><strong>${d}</strong></td><td>${escapeHtml(meaning)}</td></tr>`;
   }).join("");
+  const kinParentRows=[["父亲","19"],["母亲","86"],["自己","56"],["伴侣","08"]];
+  const kinParentHtml=kinParentRows.map(row=>`<tr><td>${row[0]}</td><td><strong>${row[1]}</strong></td><td>第十八课方法一的课堂记录组合</td></tr>`).join("");
   const futureMap = Object.fromEntries([...new Set(L18data.map(row=>row[3]))].map(branch=>[branch,L18data.filter(row=>row[3]===branch).map(row=>row[0])]));
   const verifiedStars = new Set(items.filter(p=>p.branch).map(p=>p.star));
   const stems=["甲","乙","丙","丁","戊","己","庚","辛","壬","癸"];
@@ -660,40 +707,52 @@ function renderAnalysis(a) {
 
   // 04
   report.push(reportSection(4,"磁场强弱与结党成势",`
-    <p class="muted">根据号码中已识别的磁场数量绘制，不代表吉凶评分。</p>
+    <p class="muted">柱状图显示各磁场总出现数，包含已识别的卡顿型案例；卡顿型不纳入正常四档强弱统计。</p>
     ${renderBars(counts)}
-    <div class="table-scroll"><table class="report-table"><thead><tr><th>磁场</th><th>数量</th><th>出现强弱</th></tr></thead><tbody>
-      ${STAR_DATA.map(s=>{const own=items.filter(p=>p.star===s.star);const levels=["最强","强","较弱","最弱"].filter(l=>own.some(p=>p.level===l));return `<tr><td>${s.star}</td><td>${own.length}组</td><td>${levels.length?levels.map(l=>`${l}${own.filter(p=>p.level===l).length}组`).join("、"):"未出现"}</td></tr>`;}).join("")}
+    <div class="table-scroll"><table class="report-table"><thead><tr><th>磁场</th><th>总数</th><th>正常组合强弱</th><th>卡顿型组合</th></tr></thead><tbody>
+      ${STAR_DATA.map(s=>{const own=items.filter(p=>p.star===s.star);const normal=own.filter(p=>p.status==="known");const stalled=own.filter(p=>p.status==="special");const levels=["最强","强","较弱","最弱"].filter(l=>normal.some(p=>p.level===l));const levelText=levels.length?levels.map(l=>`${l}${normal.filter(p=>p.level===l).length}组`).join("、"):"—";const stalledText=stalled.length?stalled.map(p=>p.pair+"（卡顿）").join("、"):"—";return `<tr><td>${s.star}</td><td>${own.length}组</td><td>${levelText}</td><td>${stalledText}</td></tr>`;}).join("")}
     </tbody></table></div>
-    <div class="insight">${STAR_DATA.map(s=>`${s.star}${counts[s.star]||0}组`).join("；")}。${runs.length?`连续结党：${runs.map(r=>`${r.star}连续${r.count}组`).join("；")}。`:"未发现相邻重复同类磁场。"}同组数字比例${a.matchCount}/${totalGroupCount}不能直接解释成号码得分。</div>
+    ${renderCoalitionAnalysis(coalitionRows)}
+    <div class="insight">${STAR_DATA.map(s=>`${s.star}${counts[s.star]||0}组`).join("；")}。${runs.length?`连续同类：${runs.map(r=>`${r.star}连续${r.count}组`).join("；")}。`:"未发现相邻重复同类磁场。"}同组数字比例${a.matchCount}/${totalGroupCount}不能直接解释成号码得分。</div>
+    <p class="muted">遇到802等已确认的三位卡顿案例时，系统将其作为一个卡顿型组合单元，不再把其中跨0的两组普通相邻数字重复计入；因此统计单元可能少于10组。卡顿型计入所属星曜的出现次数，但不计入正常四档强弱。</p>
   `));
-
   // 05
   const careerLines=[];
-  if(counts["延年"])careerLines.push(`延年${counts["延年"]}组，代表责任、稳定、事业管理方面的取象。`);
-  if(counts["生气"])careerLines.push(`生气${counts["生气"]}组，代表团队、贵人、事业机会方面的取象。`);
-  if(counts["五鬼"])careerLines.push(`五鬼${counts["五鬼"]}组，代表思维活跃、聪明、变化；需避免连续过旺。`);
+  if(counts["延年"])careerLines.push(`延年${counts["延年"]}组，代表责任、稳定、事业管理方面的取象；还需看是否有强弱集中及是否处于尾部承接位置。`);
+  const shengqiItems=items.filter(p=>p.star==="生气");
+  const normalShengqi=shengqiItems.filter(p=>p.status==="known");
+  const stalledShengqi=shengqiItems.filter(p=>p.status==="special");
+  if(shengqiItems.length){
+    const normalDetail=normalShengqi.map(p=>p.pair+"（"+p.level+"）").join("、")||"无正常四档组合";
+    careerLines.push(`生气共${shengqiItems.length}组，其中正常生气${normalShengqi.length}组（${normalDetail}），卡顿生气${stalledShengqi.length}组。生气取团队、贵人、领导帮扶、事业机会及文昌学业之象。`);
+    if(stalledShengqi.length)careerLines.push(`${stalledShengqi.map(p=>p.pair).join("、")}属于卡顿生气案例：0代表卡顿，生气原有的团队、贵人、领导帮扶和发展机会之象，合参可观察为推进不畅、延迟或受阻；这是“0卡顿＋生气象义”的分析推演，讲义没有给出独立强弱档或确定断语，因此不能把它当作正常生气，也不能说生气完全失效。`);
+  }
+  if(counts["五鬼"])careerLines.push(`五鬼${counts["五鬼"]}组，代表思维活跃、聪明、变化；需避免连续过旺，并检查其后是否紧接生气形成“生气降五鬼”。`);
   if(!careerLines.length)careerLines.push("当前事业相关磁场较少，需补充课程对应关系后再作细化。");
   const wealthLine=counts["天医"]?`天医出现${counts["天医"]}组，可观察财富、技能、信仰方面的象意。`:"当前已识别组合中天医为0组；待确认组合可能影响结果。";
   report.push(reportSection(5,"事业与财富分析",`
-    <h3>1. 事业</h3><ul class="conclusion-list">${careerLines.map(x=>`<li>${x}</li>`).join("")}</ul>
-    <p>事业结构应同时观察生气的发展机会与延年的稳定承接；若事业单宫取象为九天，还需兼看格局与执行落地，不宜只凭九天作单一结论。</p>
+    <h3>1. 事业</h3><ul class="conclusion-list">${careerLines.map(x=>`<li>${escapeHtml(x)}</li>`).join("")}</ul>
+    <p>事业结构应同时观察生气的发展机会与延年的稳定承接；但全号出现生气，不等于它已经制衡五鬼。必须检查生气是否出现在五鬼之后并紧接；若为卡顿生气，还需单独标注，不能直接按正常生气判定制衡。</p>
+    <p>若事业单宫取象为九天，还需兼看格局与执行落地，不宜只凭九天作单一结论。</p>
     <h3>2. 财富</h3><div class="insight ${counts["天医"]?"":"warn"}">${wealthLine}不能直接把五鬼理解为赚钱，也不能把生气直接等同于财运。</div>
     <p>按课堂象义可观察的逻辑链：<strong>思维能力（五鬼）→ 事业机会（生气）→ 财富转化（天医）→ 稳定经营（延年）</strong>。这是一种选号分析框架，不代表现实财富必然按此发生。</p>
   `));
-
   // 06
   report.push(reportSection(6,"沟通、人际与六亲",`
     <h3>1. 沟通与人际</h3>
     <p>祸害${counts["祸害"]||0}组，按课堂取象偏向口才、表达、口舌；六煞${counts["六煞"]||0}组，偏向公关、交际、人际关系。${counts["祸害"]>1?"祸害重复出现，表达与口舌取象较突出。":""}</p>
-    <h3>2. 六亲宫位（按尾四位顺序取象）</h3>
+    <h3>2. 六亲取象：第十八课记录的两种方法</h3>
+    <h4>方法一：父亲、母亲、自己、伴侣</h4>
+    <div class="table-scroll"><table class="report-table"><thead><tr><th>六亲</th><th>课堂记录组合</th><th>说明</th></tr></thead><tbody>${kinParentHtml}</tbody></table></div>
+    <p class="muted">讲义记录：父亲19、母亲86、自己56、伴侣08。原听记同时写“看后六位”，但示例列出四组两位数字，共8位，截取范围存在矛盾。因此这里先完整保留课堂对照，不把19／86／56／08冒充为当前手机号实际提取值；待确认取位范围后再启用自动计算。</p>
+    <h4>方法二：尾四位四宫</h4>
+    <p class="muted">尾四位从左至右依次对应兄弟朋友、自己、子女、事业；每一位再按第十八课奇门八神表取单宫象义。</p>
     <div class="table-scroll"><table class="report-table"><thead><tr><th>宫位</th><th>尾四位数字</th><th>单宫取象</th></tr></thead><tbody>${kinHtml}</tbody></table></div>
     <h3>3. 单宫数字：奇门八神取象</h3>
     <div class="table-scroll"><table class="report-table"><thead><tr><th>数字</th><th>八神</th><th>第十八课象义</th></tr></thead><tbody>${singleMeaningHtml}</tbody></table></div>
-    <p class="muted">本节沿用第十八课方法二：尾四位依次对应兄弟朋友、自己、子女、事业。讲义另记方法一：父亲19、母亲86、自己56、伴侣08，但“看后六位”与示例取位存在矛盾，暂不自动计算。9在单宫取空亡，双宫仍正常参与磁场组合；单宫象义与双宫磁场分开判断，不混用。</p>
+    <p class="muted">两种六亲方法分开呈现：方法一为双数字组合取象；方法二为尾四位单宫取象，不能混成同一套映射。9在单宫取空亡，双宫仍正常参与磁场组合；单宫象义与双宫磁场分开判断，不混用。</p>
     <div class="insight warn">空亡仅为传统数字取象，不代表现实中的生育能力、子女数量、个人能力或人生结果。</div>
   `));
-
   // 07
   const sequenceHtml=items.map((p,i)=>{
     const next=items[i+1];
@@ -823,6 +882,8 @@ function renderAnalysis(a) {
   const riskText=[];
   if((counts["祸害"]||0)>1)riskText.push(`祸害重复${counts["祸害"]}组，表达、口舌取象偏重`);
   if((counts["五鬼"]||0)>1)riskText.push(`五鬼出现${counts["五鬼"]}组，需检查是否结党及后续衔接`);
+  const stalledShengqiFinal=items.filter(p=>p.star==="生气"&&p.status==="special");
+  if(stalledShengqiFinal.length)riskText.push(`生气含${stalledShengqiFinal.length}组卡顿型组合（${stalledShengqiFinal.map(p=>p.pair).join("、")}）；按0卡顿与生气象义合参，发展机会、团队或贵人帮扶的推进可能不畅，不能按正常生气强度计，也不能据此认定生气完全失效`);
   const uncontrolled=controlRows.filter(x=>!x.immediate);
   if(uncontrolled.length)riskText.push(`${uncontrolled.length}组凶星未紧接对应口诀制衡星：${uncontrolled.map(x=>x.source.pair+x.source.star+"→"+x.rule.controller).join("、")}；后段出现不按直接制衡计算`);
   if(fiveGhostRows.length)riskText.push(`五鬼在前，后续接续${[...new Set(fiveGhostRows.map(x=>x.target.star))].join("、")}；需结合各组强弱查看凶星衔接`);

@@ -5,7 +5,7 @@ async function renderLesson0508(num){
   "05":{title:"第五课｜天干地支相位与理法",summary:"天干五合与四冲、地支相位与理法、子位与虚日鼠，以及后天八卦和二十四山。依据作业稿与课件整理，完整课堂记录待补。",source:"第五课作业稿与《2026-09易理基础知识卡修订版》相关课件。",boundary:"部分整理：以现有作业稿和课件内容为依据，不代表完整原始课堂记录。"},
   "06":{title:"第六课｜藏风得气、七星与八宅磁场",summary:"《葬经》与藏风得气、北斗七星与八宫磁场、大游年歌、乾卦爻变、数字磁场及风水学习路线。",source:"第六课课堂笔记要点与《2026-09易理基础知识卡修订版》相关课件。",boundary:"部分整理：七星对应与爻变规则已核对；温州七星环抱、四象等案例仍待原始图示补充。"},
   "07":{title:"第七课｜七星蕴含、八宅明镜与阳宅三要",summary:"七星蕴含与八宅明镜、门主灶、藏风聚气、天心位，以及房屋缺角、缺宫和多退少补。",source:"此前提供的第七课课堂笔记与阳宅专题笔记。",boundary:"部分整理：依据现有课堂笔记和专题资料整理，完整原始课件与部分适用条件待补。"},
-  "08":{title:"第八课｜三边论、立主与空间磁场",summary:"立主与几何中心、三次方位校准、校正大四方、划分九宫、定磁场定门，以及拱合论。",source:"此前提供的第八课课堂笔记、阳宅专题笔记及后续实操校正。",boundary:"部分整理：已纳入后续确认的流程校正；若干比例、避让角度和术语仍待原图核验。"}
+  "08":{title:"第八课｜三边论、立主与空间磁场",summary:"立主与几何中心、三次方位校准、校正大四方、划分九宫、定磁场定门，以及拱合论。",source:"此前提供的第八课课堂笔记、阳宅专题笔记及后续实操校正。",boundary:"部分整理：已纳入后续确认的流程校正；四隅避让角度已补充，若干比例和术语仍待原图核验。"}
  };
  const cfg=config[String(num)];
  if(!cfg)return false;
@@ -60,7 +60,7 @@ async function renderLesson0508(num){
  };
  body.innerHTML="<div class='detailcat'>课程档案 · 第"+Number(num)+"课</div><h1>"+escText(cfg.title)+"</h1><p>正在读取课堂资料……</p>";
  try{
-  const version=String(num)==="07"?"20261224-missing":"20261129-courses-05-08-v1";
+  const version=["07","08"].includes(String(num))?"20261224-directions":"20261129-courses-05-08-v1";
   const res=await fetch("./courses/lesson"+num+"-notes.md?v="+version);
   if(!res.ok)throw new Error("课堂笔记读取失败，状态码："+res.status);
   const source=(await res.text()).replaceAll("\r","").split("\n");

@@ -265,7 +265,7 @@ const notes = [
     sections: [
       ["七星蕴含（北派）", ["以大门为依据判断磁场，重视纳气方向。"]],
       ["八宅明镜（南派）", ["以住宅坐向为根本，判断各宫位磁场。"]],
-      ["课堂观点", ["常年开窗的住宅，更适合参考八宅理论。"]],
+      ["课堂观点", ["常年开窗、窗户较多，房气被风吹散时，应用七星理论不怎么应验（2026年12月24日补记）。","原专题笔记：常年开窗的住宅，更适合参考八宅理论；具体适用范围待核。","补房气的时候不要开窗散气（2026年12月24日补记）。"]],
       ["核心区别", ["北派重门，以门定磁场；南派重坐，以宅定磁场。"]]
     ]
   },
@@ -537,7 +537,7 @@ const lessons = [
   { n: "04", title: "第四课｜待补录", status: "pending", summary: "当前资料库尚未录入可核实的第四课课堂笔记。", notes: [] },
   { n: "05", title: "第五课｜天干地支相位与理法", status: "partial", summary: "天干五合与四冲、地支相位与理法、子位与虚日鼠，以及后天八卦和二十四山；依据作业稿与课件整理。", notes: ["b2", "b3", "b4", "b9", "b10", "f5"], mdFile: "./courses/lesson05-notes.md?v=20261129-course-v1" },
   { n: "06", title: "第六课｜藏风得气、七星与八宅磁场", status: "partial", summary: "《葬经》与藏风得气、北斗七星与八宫磁场、大游年歌、乾卦爻变、数字磁场及风水学习路线。", notes: ["e1", "e2", "e3", "e4"], mdFile: "./courses/lesson06-notes.md?v=20261129-course-v1" },
-  { n: "07", title: "第七课｜七星蕴含、八宅明镜与阳宅三要", status: "partial", summary: "七星蕴含与八宅明镜、门主灶、藏风聚气、天心位，以及房屋缺角、缺宫和多退少补。", notes: ["y1", "y2", "y3", "y5", "y6"], mdFile: "./courses/lesson07-notes.md?v=20261129-course-v1" },
+  { n: "07", title: "第七课｜七星蕴含、八宅明镜与阳宅三要", status: "partial", summary: "七星蕴含与八宅明镜、门主灶、藏风聚气、天心位，以及房屋缺角、缺宫和多退少补。", notes: ["y1", "y2", "y3", "y5", "y6"], mdFile: "./courses/lesson07-notes.md?v=20261224-qichang" },
   { n: "08", title: "第八课｜三边论、立主与空间磁场", status: "partial", summary: "立主与几何中心、三次方位校准、校正大四方、划分九宫、定磁场定门，以及拱合论。", notes: ["y4", "y7", "y8", "y9"], mdFile: "./courses/lesson08-notes.md?v=20261129-course-v1" },
   { n: "09", title: "第九课｜易经：先后天八卦、梅花易数与四吉磁场", status: "ready", summary: "易学传承、先后天八卦、河图洛书、梅花易数起卦，以及四吉磁场的数字规律与化解关系。", notes: [], mdFile: "./courses/lesson09-notes.md?v=20261124-course-visuals" },
   { n: "10", title: "第十课｜天地人、八宅磁场与三元命的应用", status: "ready", summary: "天地人认知、四种磁场的天/地/人取象、三元命、本命卦与流年天运，以及人与地、人与天、人与人的应用。", notes: [], mdFile: "./courses/lesson10-notes.md?v=20261129-v2" },

@@ -60,7 +60,7 @@ async function renderLesson0508(num){
  };
  body.innerHTML="<div class='detailcat'>课程档案 · 第"+Number(num)+"课</div><h1>"+escText(cfg.title)+"</h1><p>正在读取课堂资料……</p>";
  try{
-  const version=["07","08"].includes(String(num))?"20261224-directions":"20261129-courses-05-08-v1";
+  const version=["07","08"].includes(String(num))?"20261224-directions-v2":"20261129-courses-05-08-v1";
   const res=await fetch("./courses/lesson"+num+"-notes.md?v="+version);
   if(!res.ok)throw new Error("课堂笔记读取失败，状态码："+res.status);
   const source=(await res.text()).replaceAll("\r","").split("\n");
